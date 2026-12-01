@@ -192,6 +192,35 @@ textarea{min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 .mods b{display:block;font-weight:600}
 .mods span{color:var(--muted);font-size:13px}
 .ic{display:inline-flex}
+button{min-height:40px}
+button.ghost{min-height:36px}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--ink) 3.5%,var(--panel))}
+tbody tr.mark td{background:var(--accent-soft)}
+tbody tr.dep td{background:var(--bad-bg)}
+.fsz button{font-family:var(--f-body);font-weight:600;color:var(--ink)}
+.qm{display:inline-grid;place-items:center;width:20px;height:20px;min-height:20px;padding:0;border-radius:50%;border:1px solid var(--muted);background:transparent;color:var(--muted);font-size:12px;font-weight:700;margin-inline-start:6px;vertical-align:middle;line-height:1}
+.qm:hover{border-color:var(--accent);color:var(--accent)}
+.pop{position:absolute;z-index:70;max-width:280px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;box-shadow:0 10px 30px rgba(10,12,24,.18)}
+.tip.locked{border-color:var(--accent);pointer-events:auto}
+.tip .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.whatif{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;align-items:start}
+.rng{display:flex;flex-direction:column;gap:6px}
+.rng label{display:flex;justify-content:space-between;gap:10px;font-size:14.5px}
+.rng input[type=range]{width:100%;height:32px;accent-color:var(--accent);cursor:pointer}
+.rng .ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.wres{display:flex;flex-direction:column;gap:8px;background:var(--bg);border-radius:12px;padding:14px 16px}
+.wres .big2{font-size:22px;font-weight:600;line-height:1.25}
+.month{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.month>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:12px 16px;border-bottom:1px solid var(--line)}
+.month>div:last-child{border-bottom:0;background:#f3f6fc}
+.month .t{font-size:16px;font-weight:600}
+.month .d{font-size:12.5px;color:var(--muted);grid-column:1/-1;margin-top:-6px}
+.month .v{font-family:var(--f-num);font-size:22px;font-weight:500;white-space:nowrap}
+.miles{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.miles li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.miles li:last-child{border-bottom:0}
+.miles b{font-weight:600;white-space:nowrap}
+.report .page2{border-top:6px solid var(--line);padding:26px 44px 22px;display:flex;flex-direction:column;gap:14px}
 .iconbtn{display:inline-grid;place-items:center;padding:0;width:38px;height:38px;border-radius:10px}
 .privbar .iconbtn{width:34px;height:30px;min-height:30px;padding:0;color:var(--ink)}
 .withic{display:inline-flex;gap:8px;align-items:center}
@@ -245,6 +274,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px}
   .wrap{padding:0;max-width:none}
   .report{border:0;box-shadow:none;border-radius:0;max-width:none}
   .fig .tip{display:none!important}
+  .report .page2{break-before:page;border-top:0}
+  body{zoom:1!important}
 }
 @media (max-width:600px){
   .report .band,.report .body{padding-inline:20px}
@@ -269,6 +300,8 @@ const UI_KEY = "retirement-planner-ui";
 const PRIV_KEY = "retirement-planner-privacy";
 const THEME_KEY = "retirement-planner-theme";
 const BK_KEY = "retirement-planner-lastbackup";
+const FS_KEY = "retirement-planner-fontscale";
+let fscale = 1;
 const MASK = "•••••";
 
 const TYPES = { self: "עצמאי", retiree: "גמלאי", retself: "גמלאי עצמאי", general: "כללי" };
@@ -299,7 +332,7 @@ const DEF_PARAMS = () => ({
 const uid = () => Math.random().toString(36).slice(2, 9);
 const blank = () => ({ v: 1, params: DEF_PARAMS(), clients: [] });
 let state = blank();
-let ui = { cid: null, tab: "overview", filter: "all", q: "", tmode: "m", tret: false, report: false, hide: {} };
+let ui = { cid: null, tab: "overview", filter: "all", q: "", tmode: "m", tret: false, report: false, hide: {}, cv: false };
 let storageOK = true;
 let priv = false;
 let theme = "system";
@@ -389,9 +422,10 @@ function load(){
   try { const t = "__t"; localStorage.setItem(t, "1"); localStorage.removeItem(t); } catch (e) { storageOK = false; }
   if (!storageOK) return;
   try { const raw = localStorage.getItem(KEY); if (raw) state = normalize(JSON.parse(raw)); } catch (e) { state = blank(); }
-  try { const u = JSON.parse(localStorage.getItem(UI_KEY) || "{}"); if (u && typeof u === "object") Object.assign(ui, { cid: u.cid || null, tab: pick(u.tab, Object.fromEntries(TABS), "overview"), filter: u.filter || "all", tmode: u.tmode === "y" ? "y" : "m", tret: !!u.tret }); } catch (e) { /* ignore */ }
+  try { const u = JSON.parse(localStorage.getItem(UI_KEY) || "{}"); if (u && typeof u === "object") Object.assign(ui, { cid: u.cid || null, tab: pick(u.tab, Object.fromEntries(TABS), "overview"), filter: u.filter || "all", tmode: u.tmode === "y" ? "y" : "m", tret: !!u.tret, cv: !!u.cv }); } catch (e) { /* ignore */ }
   try { priv = localStorage.getItem(PRIV_KEY) === "1"; } catch (e) { /* ignore */ }
   try { const t = localStorage.getItem(THEME_KEY); if (t === "light" || t === "dark") theme = t; } catch (e) { /* ignore */ }
+  try { const f = Number(localStorage.getItem(FS_KEY)); if (f === 1.15 || f === 1.3) fscale = f; } catch (e) { /* ignore */ }
 }
 function save(){
   const json = JSON.stringify(state);
@@ -399,7 +433,7 @@ function save(){
   if (!storageOK) return;
   try { localStorage.setItem(KEY, json); } catch (e) { storageOK = false; }
 }
-function saveUI(){ if (!storageOK) return; try { localStorage.setItem(UI_KEY, JSON.stringify({ cid: ui.cid, tab: ui.tab, filter: ui.filter, tmode: ui.tmode, tret: ui.tret })); } catch (e) { /* ignore */ } }
+function saveUI(){ if (!storageOK) return; try { localStorage.setItem(UI_KEY, JSON.stringify({ cid: ui.cid, tab: ui.tab, filter: ui.filter, tmode: ui.tmode, tret: ui.tret, cv: ui.cv })); } catch (e) { /* ignore */ } }
 function touch(c){ if (c) c.updated = new Date().toISOString(); }
 function commit(c, msg){
   const prev = lastSaved;
@@ -416,6 +450,35 @@ function toast(msg, undo){
   toastT = setTimeout(() => { el.remove(); if (toastEl === el) toastEl = null; }, undo ? 6000 : 3000);
 }
 function applyTheme(){ const r = document.documentElement; if (theme === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", theme); }
+function applyScale(){ document.body.style.zoom = fscale === 1 ? "" : String(fscale); }
+function setScale(f){ fscale = f; try { localStorage.setItem(FS_KEY, String(f)); } catch (e) { /* ignore */ } applyScale(); render(); }
+let popEl = null;
+function closePop(){ if (popEl){ popEl.remove(); popEl = null; } }
+document.addEventListener("pointerdown", (e) => { if (popEl && !popEl.contains(e.target) && !(e.target.closest && e.target.closest(".qm"))) closePop(); });
+/* A plain-language explanation behind a small "?" next to a professional term. */
+function qm(text){
+  return h("button", { type: "button", class: "qm noprint", "aria-label": "הסבר", title: text, onclick: (e) => {
+    e.stopPropagation();
+    const b = e.currentTarget; if (popEl && popEl.dataset.for === text){ closePop(); return; }
+    closePop();
+    const r = b.getBoundingClientRect(), z = fscale || 1;
+    popEl = h("div", { class: "pop", role: "tooltip", text });
+    popEl.dataset.for = text;
+    document.body.appendChild(popEl);
+    const w = popEl.offsetWidth;
+    popEl.style.top = (r.bottom / z + window.scrollY / z + 6) + "px";
+    popEl.style.left = clamp(r.right / z - w, 8, document.documentElement.clientWidth / z - w - 8) + "px";
+  } }, "?");
+}
+const HELP = {
+  real: "כל הסכומים בכוח הקנייה של היום, כלומר כבר אחרי השפעת האינפלציה. ₪10,000 בעוד 20 שנה קונים כמו ₪10,000 היום.",
+  sus: "הסכום החודשי הגבוה ביותר שאפשר להוציא בפרישה בלי שהחסכונות ייגמרו עד סוף תקופת התכנון.",
+  repl: "כמה מההכנסה החודשית של היום תישאר בפרישה. 70% אומר שעל כל ₪100 היום יהיו ₪70 בפרישה.",
+  liq: "כסף זמין שאפשר למשוך כשצריך: תיקי השקעות, פיקדונות, עו״ש, וקרנות השתלמות וגמל להשקעה אחרי שנפתחו.",
+  qual: "קצבה מקרן פנסיה, ביטוח מנהלים, קופת גמל או פנסיה תקציבית. חלק ממנה פטור ממס אם מגישים בקשה לקיבוע זכויות.",
+  coef: "המספר שבו מחלקים את הצבירה כדי לקבל את הקצבה החודשית. מקדם 200 על צבירה של מיליון ₪ = קצבה של ₪5,000.",
+  gap: "ההפרש בין מה שנכנס כל חודש (נטו) לבין ההוצאות. גירעון משלימים מהחסכונות; עודף נחסך."
+};
 function setTheme(t){ theme = t; try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* ignore */ } applyTheme(); render(); }
 const activeClient = () => state.clients.find((c) => c.id === ui.cid) || null;
 
@@ -472,12 +535,19 @@ function money(n){
 }
 function signed(n){ return (Math.round(n) > 0 ? "+" : "") + money(n); }
 function moneyS(n){
-  if (priv) return "₪•••";
+  if (priv) return MASK + " ₪";
   const a = Math.abs(n); let s;
-  if (a >= 1e6) s = (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
-  else if (a >= 1e3) s = Math.round(a / 1e3) + "K";
-  else s = String(Math.round(a));
-  return (n < 0 ? "-" : "") + "₪" + s;
+  if (a >= 1e6) s = (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, "") + " מיליון ₪";
+  else if (a >= 1e3) s = Math.round(a / 1e3) + " אלף ₪";
+  else s = Math.round(a) + " ₪";
+  return (n < 0 ? "-" : "") + s;
+}
+function moneyAx(n){
+  if (priv) return "•••";
+  const a = Math.abs(n);
+  if (a >= 1e6) return (a / 1e6).toFixed(a >= 1e7 || a % 1e6 === 0 ? 0 : 1).replace(/\.0$/, "") + " מיליון";
+  if (a >= 1e3) return Math.round(a / 1e3) + " אלף";
+  return String(Math.round(a));
 }
 function pct(v, d){ if (v == null || !isFinite(v)) return "—"; return v.toFixed(d == null ? 1 : d).replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1") + "%"; }
 function parseNum(s){
@@ -1231,6 +1301,16 @@ function figBox(label, draw){
   ro.observe(fig); observers.push(ro);
   return fig;
 }
+function hover(hit, tip, move, hide){
+  let locked = false;
+  hit.addEventListener("pointermove", (e) => { if (!locked) move(e); });
+  hit.addEventListener("pointerdown", (e) => {
+    if (locked){ locked = false; tip.classList.remove("locked"); hide(); return; }
+    move(e); locked = true; tip.classList.add("locked");
+    const hint = h("div", { class: "hint", text: "נעול. לחצו שוב על הגרף כדי לסגור." }); tip.appendChild(hint);
+  });
+  hit.addEventListener("pointerleave", () => { if (!locked) hide(); });
+}
 function showTip(tip, fig, px, py, t){
   tip.replaceChildren(h("b", { text: t.title }), ...t.rows.map((r) => h("div", { class: "r" + (r[2] ? " tot" : "") }, h("span", { text: r[0] }), h("span", { class: "num", text: r[1] }))));
   tip.hidden = false;
@@ -1242,7 +1322,7 @@ function yAxis(svg, top, step, y, ml, W, mr){
   for (let v = 0; v <= top + 1e-6; v += step){
     const yy = y(v);
     svg.appendChild(svgEl("line", { x1: ml, x2: W - mr, y1: yy, y2: yy, class: v === 0 ? "base" : "gl" }));
-    svg.appendChild(svgEl("text", { x: ml - 6, y: yy + 4, "text-anchor": "end", class: "ax" }, v === 0 ? "0" : moneyS(v)));
+    svg.appendChild(svgEl("text", { x: ml - 6, y: yy + 4, "text-anchor": "start", direction: "rtl", class: "ax" }, v === 0 ? "0" : moneyAx(v)));
   }
 }
 const INC_SERIES = [["קצבאות (נטו)", "var(--c1)"], ["ביטוח לאומי", "var(--c2)"], ["הכנסות אחרות (נטו)", "var(--c3)"], ["משיכה מההון", "var(--c4)"]];
@@ -1257,7 +1337,7 @@ function incomeChart(R){
   return figBox("מימון ההוצאות בפרישה לפי גיל, ממוצע חודשי", (svg, W, H, tip, fig) => {
     svg.replaceChildren();
     const n = data.length; if (!n) return;
-    const ml = W < 520 ? 44 : 54, mr = 8, mt = 10, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
+    const ml = W < 520 ? 60 : 70, mr = 8, mt = 10, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
     let mx = 1; data.forEach((d) => { mx = Math.max(mx, d.spend, d.segs.reduce((a, b) => a + b, 0)); });
     const step = nice(mx / 4), top = Math.ceil(mx * 1.04 / step) * step;
     const y = (v) => mt + ph * (1 - v / top);
@@ -1286,8 +1366,7 @@ function incomeChart(R){
       hl.setAttribute("x", ml + i * band); hl.setAttribute("visibility", "visible");
       showTip(tip, fig, px, py, data[i].tip);
     };
-    hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
-    hit.addEventListener("pointerleave", () => { hl.setAttribute("visibility", "hidden"); tip.hidden = true; });
+    hover(hit, tip, move, () => { hl.setAttribute("visibility", "hidden"); tip.hidden = true; });
     svg.appendChild(hit);
   });
 }
@@ -1302,7 +1381,7 @@ function capitalChart(R){
   return figBox("הון לאורך זמן לפי סוג", (svg, W, H, tip, fig) => {
     svg.replaceChildren();
     const n = pts.length; if (n < 2) return;
-    const ml = W < 520 ? 44 : 54, mr = 10, mt = 26, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
+    const ml = W < 520 ? 60 : 70, mr = 10, mt = 26, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
     const val = (p, k) => Math.max(0, p[k]);
     let mx = 1; pts.forEach((p) => { mx = Math.max(mx, val(p, "pen") + val(p, "liq") + val(p, "prop")); });
     const step = nice(mx / 4), top = Math.ceil(mx * 1.04 / step) * step;
@@ -1341,8 +1420,7 @@ function capitalChart(R){
       xh.setAttribute("x1", xx); xh.setAttribute("x2", xx); xh.setAttribute("visibility", "visible");
       showTip(tip, fig, xx, py, { title: "גיל " + Math.round(p.age) + " · " + p.year, rows: [[CAP_SERIES[0][0], money(p.pen)], [CAP_SERIES[1][0], money(p.liq)], [CAP_SERIES[2][0], money(p.prop)], ["סך הכול", money(p.pen + p.liq + p.prop), true]] });
     };
-    hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
-    hit.addEventListener("pointerleave", () => { xh.setAttribute("visibility", "hidden"); tip.hidden = true; });
+    hover(hit, tip, move, () => { xh.setAttribute("visibility", "hidden"); tip.hidden = true; });
     svg.appendChild(hit);
   });
 }
@@ -1356,7 +1434,7 @@ function scenChart(series){
     svg.replaceChildren();
     fig.querySelectorAll(".elab").forEach((x) => x.remove());
     if (!series.length) return;
-    const lab = W >= 700, ml = W < 520 ? 44 : 54, mr = lab ? 200 : 10, mt = 14, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
+    const lab = W >= 700, ml = W < 520 ? 60 : 70, mr = lab ? 200 : 10, mt = 14, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
     let a0 = Infinity, a1 = -Infinity, mx = 1;
     series.forEach((sr) => sr.pts.forEach((p) => { a0 = Math.min(a0, p.age); a1 = Math.max(a1, p.age); mx = Math.max(mx, p.liq); }));
     const step = nice(mx / 4), top = Math.ceil(mx * 1.04 / step) * step;
@@ -1373,7 +1451,7 @@ function scenChart(series){
       for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 17) ends[i].y = ends[i - 1].y + 17;
       ends.forEach((e) => {
         const nm = e.sr.name.length > 24 ? e.sr.name.slice(0, 23) + "…" : e.sr.name;
-        const lb = h("div", { class: "elab", style: "left:" + (W - mr + 8) + "px;top:" + (e.y - 10) + "px;color:" + e.sr.color }, h("span", { text: nm }), " ", h("span", { class: "num", text: moneyS(e.sr.end) }));
+        const lb = h("div", { class: "elab", style: "left:" + (W - mr + 8) + "px;top:" + (e.y - 10) + "px;color:" + e.sr.color }, h("span", { text: nm }), " ", h("span", { text: moneyS(e.sr.end) }));
         fig.appendChild(lb);
       });
     }
@@ -1387,8 +1465,7 @@ function scenChart(series){
       xh.setAttribute("x1", xx); xh.setAttribute("x2", xx); xh.setAttribute("visibility", "visible");
       showTip(tip, fig, xx, py, { title: "הון נזיל בגיל " + Math.round(p0.age), rows: series.map((sr) => { const p = near(sr.pts); return [sr.name, money(p.liq)]; }) });
     };
-    hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
-    hit.addEventListener("pointerleave", () => { xh.setAttribute("visibility", "hidden"); tip.hidden = true; });
+    hover(hit, tip, move, () => { xh.setAttribute("visibility", "hidden"); tip.hidden = true; });
     svg.appendChild(hit);
   });
 }
@@ -1441,11 +1518,11 @@ function sectionHead(title, addLabel, fn){
   return h("div", { class: "shead" }, h("h2", { text: title }), addLabel ? h("button", { type: "button", class: "ghost", text: "+ " + addLabel, onclick: fn }) : null);
 }
 function tile(lbl, v, meta, vcls){
-  return h("div", { class: "tile" }, h("span", { class: "lbl", text: lbl }), h("span", { class: "v num " + (vcls || ""), text: v }), meta ? h("span", { class: "meta", text: meta }) : null);
+  return h("div", { class: "tile" }, h("span", { class: "lbl" }, lbl), h("span", { class: "v num " + (vcls || ""), text: v }), meta ? h("span", { class: "meta", text: meta }) : null);
 }
 function th(t, n){ return h("th", { class: n ? "n" : null, text: t }); }
 function td(t, cls){ return h("td", { class: cls || null, text: t }); }
-const editBtn = (fn, label) => h("button", { type: "button", class: "ghost", text: label || "ערוך", onclick: fn });
+const editBtn = (fn, label) => (ui.cv ? null : h("button", { type: "button", class: "ghost", text: label || "ערוך", onclick: fn }));
 const hasData = (c) => c.products.length > 0 || c.incomes.length > 0 || c.assets.length > 0;
 function verdictOf(R, c){
   if (c && !hasData(c)) return { cls: "warn", text: "חסרים נתונים לתחזית" };
@@ -1456,11 +1533,21 @@ function verdictOf(R, c){
 
 function renderHeader(c){
   const tb = (t, ic, label) => h("button", { type: "button", class: "iconbtn", "aria-label": label, title: label, "aria-pressed": String(theme === t), onclick: () => setTheme(t) }, icon(ic));
-  const tools = h("div", { class: "tools noprint" },
-    h("div", { class: "privbar", role: "group", "aria-label": "ערכת צבעים" }, tb("light", "sun", "מצב בהיר"), tb("dark", "moon", "מצב כהה"), tb("system", "auto", "לפי הגדרות המכשיר")),
+  const fb = (f, t, label, size) => h("button", { type: "button", class: "iconbtn", "aria-label": label, title: label, "aria-pressed": String(fscale === f), style: "font-size:" + size + "px", onclick: () => setScale(f) }, t);
+  const common = [
+    h("div", { class: "privbar fsz", role: "group", "aria-label": "גודל טקסט" }, fb(1, "א", "גודל טקסט רגיל", 13), fb(1.15, "א+", "טקסט גדול", 15), fb(1.3, "א++", "טקסט גדול מאוד", 16)),
+    h("div", { class: "privbar", role: "group", "aria-label": "ערכת צבעים" }, tb("light", "sun", "מצב בהיר"), tb("dark", "moon", "מצב כהה"), tb("system", "auto", "לפי הגדרות המכשיר"))];
+  if (c && ui.cv){
+    const mem = memInfo(c);
+    return h("header", { class: "top" },
+      h("div", null, h("h1", { text: c.name }), h("div", { class: "sub", text: "תכנון הפרישה שלכם · " + mem.map((x) => memName(x)).join(" ו") })),
+      h("div", { class: "tools noprint" }, common, h("button", { type: "button", class: "ghost", text: "יציאה מתצוגת לקוח", onclick: () => { ui.cv = false; saveUI(); render(); } })));
+  }
+  const tools = h("div", { class: "tools noprint" }, common,
     h("button", { type: "button", class: "iconbtn", "aria-label": priv ? "הצג סכומים" : "הסתר סכומים", title: priv ? "הצג סכומים" : "הסתר סכומים", "aria-pressed": String(priv), onclick: () => setPriv(!priv) }, icon(priv ? "eyeoff" : "eye")),
     h("button", { type: "button", text: "פרמטרים " + state.params.year, onclick: paramsForm }),
     h("button", { type: "button", text: "גיבוי", onclick: backupModal }),
+    c ? h("button", { type: "button", title: "מסך פשוט ללקוח: תמונת מצב, מה קורה אם, ודוח. בלי כלי עריכה.", text: "תצוגת לקוח", onclick: () => { ui.cv = true; ui.tab = "overview"; ui.report = false; saveUI(); render(); window.scrollTo(0, 0); } }) : null,
     c ? h("button", { type: "button", class: "primary withic", onclick: () => { ui.report = true; render(); window.scrollTo(0, 0); } }, icon("print", 17), "הפק דוח ללקוח")
       : h("button", { type: "button", class: "primary", text: "+ לקוח חדש", onclick: newClientForm }));
   if (!c){
@@ -1523,15 +1610,22 @@ function clientCard(c){
       h("span", { class: "pill", text: TYPES[c.type] })),
     nd.length ? h("div", { class: "needbox" }, h("b", { text: nd.length === 1 ? "חסר נתון ליבה" : "חסרים " + nd.length + " נתוני ליבה" }), h("span", { text: nd.map((x) => x[0]).join(" · ") })) : [
       h("div", { class: "kv" }, h("span", { text: "פרישה" }), h("b", { text: yrs > 0 ? "בעוד " + fmt0.format(Math.ceil(yrs)) + " שנים, בגיל " + ageText(R.pri.ret) : "בפרישה" })),
-      h("div", { class: "kv" }, h("span", { text: "הכנסה נטו / יעד בשנה הראשונה" }), h("b", { class: "num", text: R.fy ? moneyS(R.fy.net) + " / " + moneyS(R.fy.spend) : "—" }))],
+      h("div", { class: "kv" }, h("span", { text: "הכנסה נטו / יעד בשנה הראשונה" }), h("b", { text: R.fy ? money(R.fy.net) + " / " + money(R.fy.spend) : "—" }))],
     h("div", { style: "display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:4px" },
       nd.length ? h("span", { style: "color:var(--warn);font-weight:600;font-size:13px", text: "השלם את התיק ←" }) : h("span", { class: "pill " + v.cls, text: v.text }),
       c.sample ? h("span", { class: "note", text: "דוגמה" }) : h("span", { class: "note", text: dateHe(c.updated) })));
 }
 function renderClient(c){
   const kids = [];
-  if (c.sample) kids.push(h("div", { class: "banner info noprint", role: "status" }, h("span", { text: "תיק לדוגמה עם נתונים בדויים. אפשר לשחק איתו חופשי ולמחוק אותו מלשונית ״פרופיל והנחות״." })));
+  if (c.sample && !ui.cv) kids.push(h("div", { class: "banner info noprint", role: "status" }, h("span", { text: "תיק לדוגמה עם נתונים בדויים. אפשר לשחק איתו חופשי ולמחוק אותו מלשונית ״פרופיל והנחות״." })));
   const R = simulate(c);
+  if (ui.cv){
+    const CV = [["overview", "תמונת מצב"], ["scen", "מה קורה אם"], ["report", "דוח להדפסה"]];
+    if (!CV.some((t) => t[0] === ui.tab)) ui.tab = "overview";
+    kids.push(h("div", { class: "tabs noprint", role: "tablist", "aria-label": "חלקי התוכנית", style: "font-size:16px" }, CV.map((t) => h("button", { type: "button", role: "tab", "aria-selected": String(ui.tab === t[0]), text: t[1], onclick: () => { ui.tab = t[0]; saveUI(); render(); } }))));
+    kids.push(ui.tab === "report" ? viewReport(c, R) : ui.tab === "scen" ? viewScen(c, R) : viewOverview(c, R));
+    return kids;
+  }
   if (ui.report){ kids.push(viewReport(c, R)); return kids; }
   const nd = needs(c).map((x) => x[1]);
   const tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "חלקי התיק" }, TABS.map((t) => h("button", { type: "button", role: "tab", "aria-selected": String(ui.tab === t[0]), onclick: () => { ui.tab = t[0]; saveUI(); render(); } },
@@ -1541,11 +1635,34 @@ function renderClient(c){
   kids.push(views[ui.tab] ? views[ui.tab](c, R) : viewOverview(c, R));
   return kids;
 }
+function milestones(c, R){
+  const out = [], pri = R.pri, sp = R.mem[1];
+  const add = (idx, text) => { if (idx > R.start && idx < R.end) out.push({ idx, when: Math.floor(idx / 12) + " · גיל " + Math.floor(ageAt(pri, idx)) + (sp ? "/" + Math.floor(ageAt(sp, idx)) : ""), text }); };
+  const verb = (x, m, f) => (x.m.gender === "f" ? f : m);
+  R.mem.forEach((x) => {
+    const b = c.incomes.find((i) => i.kind === "btl" && i.owner === x.m.id);
+    const same = b && idxAt(x, b.from != null ? b.from : x.legal) === x.retIdx;
+    add(x.retIdx, memName(x) + " " + verb(x, "יוצא", "יוצאת") + " לפרישה" + (same ? " ומתחילה קצבת ביטוח לאומי (" + money(btlAmt(b, x, x.ret)) + " לחודש)" : ""));
+  });
+  c.incomes.forEach((it) => {
+    const x = R.mem.find((m) => m.m.id === it.owner) || pri;
+    if (it.kind === "btl"){
+      const from = it.from != null ? it.from : x.legal;
+      if (idxAt(x, from) !== x.retIdx) add(idxAt(x, from), "מתחילה קצבת ביטוח לאומי של " + memName(x) + ": " + money(btlAmt(it, x, from)) + " לחודש");
+      add(idxAt(x, 80), "קצבת ביטוח לאומי של " + memName(x) + " עולה ל-" + money(btlAmt(it, x, 80)));
+    } else if (it.to != null) add(idxAt(x, it.to), "מסתיימת הכנסה: " + (it.label || INC_KIND[it.kind]));
+  });
+  c.spend.events.forEach((e) => add(idxAt(pri, e.age), e.label + ": " + (e.kind === "in" ? "תקבול של " : "הוצאה של ") + money(e.amount)));
+  c.assets.filter((a) => a.kind === "property" && a.sellAge != null).forEach((a) => { const x = R.mem.find((m) => m.m.id === a.owner) || pri; add(idxAt(x, a.sellAge), "מכירת " + a.label + "; התמורה עוברת לחסכונות"); });
+  c.spend.phases.filter((ph) => ph.from != null).forEach((ph) => add(idxAt(pri, ph.from), "ההוצאות המתוכננות " + (ph.pct < 100 ? "יורדות" : "עולות") + " ל-" + ph.pct + "% מהיעד"));
+  if (R.depIdx != null) add(R.depIdx, "החסכונות הזמינים נגמרים");
+  return out.sort((a, b) => a.idx - b.idx).slice(0, 10);
+}
 function viewReport(c, R){
   const P = state.params, fy = R.fy, sus = sustainable(c), v = verdictOf(R, c), now = nowIdx();
   const stat = h("span", { class: "note", role: "status" });
   const bar = h("div", { class: "bar noprint" },
-    h("button", { type: "button", class: "ghost", text: "→ חזרה לתיק", onclick: () => { ui.report = false; render(); } }),
+    ui.cv ? h("span") : h("button", { type: "button", class: "ghost", text: "→ חזרה לתיק", onclick: () => { ui.report = false; render(); } }),
     h("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap" }, stat,
       h("button", { type: "button", class: "primary withic", onclick: () => {
         try { window.print(); } catch (e) { /* ignore */ }
@@ -1555,37 +1672,99 @@ function viewReport(c, R){
   const lead = h("div", { class: "lead" },
     h("span", { class: "ok", style: "background:" + (ok ? "var(--good)" : v.cls === "bad" ? "var(--bad)" : "var(--warn)") }, icon(ok ? "check" : "alert", 18)),
     h("p", { style: "margin:0" }, h("b", { text: v.text + ". " }),
-      fy ? "בשנה הראשונה לפרישה ההכנסה נטו (" + money(fy.net) + ") " + (fy.gap > 0 ? "מכסה " + Math.round(fy.net / fy.spend * 100) + "% מיעד ההוצאות (" + money(fy.spend) + "), והפער נמשך מההון הנזיל." : "מכסה את יעד ההוצאות (" + money(fy.spend) + ").") + " ההוצאה החודשית שהתוכנית יכולה לשאת עד גיל " + R.horizon + ": " + money(sus) + "." : ""));
+      fy ? "אפשר להוציא עד " + money(sus) + " בחודש בלי שהחסכונות ייגמרו עד גיל " + R.horizon + ", לעומת יעד של " + money(c.spend.target) + "." : ""));
+  const month = fy ? h("div", { class: "month" },
+    h("div", null, h("span", { class: "t", text: "נכנס לחשבון כל חודש (נטו)" }), h("span", { class: "v", text: money(fy.net) }),
+      h("span", { class: "d", text: [fy.ann ? "קצבאות " + money(fy.ann) : "", fy.btl ? "ביטוח לאומי " + money(fy.btl) : "", fy.oth ? "הכנסות אחרות " + money(fy.oth) : "", fy.tax ? "פחות מס " + money(fy.tax) : ""].filter(Boolean).join(" · ") })),
+    h("div", null, h("span", { class: "t", text: "יוצא למחיה" }), h("span", { class: "v", text: money(fy.spend) })),
+    h("div", null, h("span", { class: "t", text: fy.gap > 0 ? "משלימים מהחסכונות" : "נשאר עודף" }), h("span", { class: "v " + (fy.gap > 0 ? "neg" : "pos"), text: money(Math.abs(fy.gap)) }))) : null;
   const annAll = R.annuity + sumBy(c.incomes.filter((i) => i.kind === "budget" || i.kind === "annuity"), (i) => i.amount);
   const fig = (l, v2, m) => h("div", null, h("div", { class: "l", text: l }), h("div", { class: "v num", text: v2 }), m ? h("div", { class: "l", text: m }) : null);
   const figs = h("div", { class: "figs" },
     fig("גיל פרישה", R.mem.map((x) => ageText(x.ret)).join(" / "), R.mem.map((x) => memName(x) + " " + idxYM(x.retIdx)).join(" · ")),
-    c.products.length ? fig("צבירה פנסיונית במימוש", moneyS(R.capPension), c.products.length + " מוצרים") : fig("הון נזיל היום", moneyS(R.init.liq), ""),
-    fig("קצבאות ברוטו לחודש", money(annAll), fy && fy.btl ? "ועוד ביטוח לאומי " + money(fy.btl) : ""),
-    c.currentNet > 0 && fy ? fig("שיעור תחלופה", pct(fy.net / c.currentNet * 100, 0), "נטו בפרישה מול היום") : fig("הון נזיל בפרישה", moneyS(R.liqAtDraw != null ? R.liqAtDraw : R.init.liq), ""));
+    c.products.length ? fig("חיסכון פנסיוני בפרישה", money(R.capPension), c.products.length + " מוצרים") : fig("חסכונות זמינים היום", money(R.init.liq), ""),
+    fig("קצבאות לחודש לפני מס", money(annAll), fy && fy.btl ? "ועוד ביטוח לאומי " + money(fy.btl) : ""),
+    c.currentNet > 0 && fy ? fig("כמה מההכנסה של היום נשאר", pct(fy.net / c.currentNet * 100, 0), "בפרישה, נטו") : fig("חסכונות זמינים בפרישה", money(R.liqAtDraw != null ? R.liqAtDraw : R.init.liq), ""));
+  const miles = milestones(c, R);
   const cols = [{ name: "התוכנית הנוכחית", s: null }].concat(c.scenarios.map((s) => ({ name: s.name, s })));
   const sc = cols.map((col) => { const ov = scenOv(col.s); const r = col.s ? simulate(c, ov) : R; return { col, r, sus: col.s ? sustainable(c, ov) : sus }; });
   const table = h("div", { class: "tblwrap" }, h("table", null,
     h("caption", { style: "text-align:right;font-weight:600;font-size:15px;margin-bottom:6px", text: c.scenarios.length ? "מה קורה אם…" : "התוכנית במספרים" }),
-    h("thead", null, h("tr", null, th("תרחיש"), th("נטו בשנה הראשונה", 1), th("פער חודשי", 1), th("ההון מחזיק", 1), th("הוצאה ברת-קיימא", 1))),
+    h("thead", null, h("tr", null, th("תרחיש"), th("נכנס נטו בחודש", 1), th("חסר או עודף בחודש", 1), th("החסכונות מחזיקים", 1), th("אפשר להוציא בחודש", 1))),
     h("tbody", null, sc.map((x, i) => h("tr", { class: i === 0 ? "mark" : null }, h("td", { text: x.col.name, style: i === 0 ? "font-weight:600" : null }),
       td(x.r.fy ? money(x.r.fy.net) : "—", "n num"), td(x.r.fy ? signed(-x.r.fy.gap) : "—", "n num " + (x.r.fy ? (x.r.fy.gap > 0 ? "neg" : "pos") : "")),
-      td(x.r.depAge != null ? "עד " + ageText(x.r.depAge) : "עד " + x.r.horizon + "+", "n"), td(money(x.sus), "n num"))))));
-  const notes = checks(c, R).filter((x) => x[0] !== "good");
+      td(x.r.depAge != null ? "עד גיל " + ageText(x.r.depAge) : "עד גיל " + x.r.horizon + "+", "n"), td(money(x.sus), "n num"))))));
+  const notes = ui.cv ? [] : checks(c, R).filter((x) => x[0] !== "good");
   const hasDraw = R.rows.some((r) => r.dm > 0);
+  /* page 2: what we have today */
+  const memOf = (id) => R.mem.find((x) => x.m.id === id) || R.mem[0];
+  const haveRows = [];
+  c.products.forEach((p) => haveRows.push([p.product + (p.provider ? " · " + p.provider : ""), memName(memOf(p.owner)), p.balance, p.deposit ? "הפקדה " + money(p.deposit) + " לחודש" : ""]));
+  c.assets.filter((a) => a.kind === "liquid").forEach((a) => haveRows.push([a.label, memName(memOf(a.owner)), a.value, a.contrib ? "הפקדה " + money(a.contrib) + " לחודש" : ""]));
+  c.assets.filter((a) => a.kind === "property").forEach((a) => haveRows.push([a.label, memName(memOf(a.owner)), a.value, a.sellAge != null ? "מכירה מתוכננת בגיל " + ageText(a.sellAge) : "הערכת שווי"]));
+  const pays = c.incomes.filter((i) => i.kind === "budget" || i.kind === "annuity");
+  const page2 = haveRows.length || pays.length ? h("section", { class: "page2" },
+    h("h2", { style: "font-size:22px", text: "מה יש לנו היום" }),
+    h("p", { class: "note", text: "כל החסכונות, הנכסים והקצבאות במקום אחד, נכון ל-" + new Date().toLocaleDateString("he-IL") + "." }),
+    haveRows.length ? h("div", { class: "tblwrap" }, h("table", { style: "font-size:14.5px" },
+      h("thead", null, h("tr", null, th("מה"), th("של מי"), th("סכום היום", 1), th("הערה"))),
+      h("tbody", null, haveRows.map((r) => h("tr", null, td(r[0]), td(r[1]), td(money(r[2]), "n num"), td(r[3])))),
+      h("tfoot", null, h("tr", null, td("סך הכול"), td(""), td(money(sumBy(haveRows, (r) => r[2])), "n num"), td(""))))) : null,
+    pays.length ? h("div", { class: "tblwrap" }, h("table", { style: "font-size:14.5px" },
+      h("thead", null, h("tr", null, th("קצבה שמשולמת היום"), th("של מי"), th("לחודש, לפני מס", 1))),
+      h("tbody", null, pays.map((i) => h("tr", null, td(i.label || INC_KIND[i.kind]), td(memName(memOf(i.owner))), td(money(i.amount), "n num")))))) : null) : null;
   return h("div", { style: "display:flex;flex-direction:column;gap:14px" }, bar,
     h("article", { class: "report" },
       h("div", { class: "band" },
         h("div", null, h("div", { style: "font-size:14px;opacity:.85", text: "תכנון פרישה · סיכום ללקוח" }), h("h1", { text: c.name }),
           h("div", { style: "font-size:14px;margin-top:6px;opacity:.9", text: R.mem.map((x) => memName(x) + " (" + Math.floor(ageAt(x, now)) + ")").join(" ו") + " · נכון ל-" + new Date().toLocaleDateString("he-IL") })),
         P.planner || P.contact ? h("div", { style: "font-size:13px;opacity:.9;line-height:1.6" }, h("div", { text: P.planner }), h("div", { text: "מתכנן פיננסי" }), h("div", { text: P.contact })) : null),
-      h("div", { class: "body" }, lead, figs,
+      h("div", { class: "body" }, lead,
+        month ? h("div", null, h("h2", { style: "font-size:16px;margin-bottom:8px", text: (R.drawIdx <= R.start ? "איך נראה חודש רגיל" : "איך ייראה חודש רגיל בפרישה") + " (במחירי היום)" }), month) : null,
+        figs,
+        miles.length ? h("div", null, h("h2", { style: "font-size:16px;margin-bottom:4px", text: "תחנות חשובות בדרך" }), h("ul", { class: "miles" }, miles.map((m) => h("li", null, h("b", { text: m.when }), h("span", { text: m.text }))))) : null,
         hasDraw ? h("figure", { style: "margin:0" }, h("figcaption", { style: "font-weight:600;font-size:15px", text: "ממה ימומנו ההוצאות בכל גיל (ממוצע חודשי)" }), incomeChart(R),
           legend(INC_SERIES.filter((s2, j) => R.rows.some((r) => [r.annNet, r.btl, r.othNet, r.draw][j] > 0.5)).map((s2) => [s2[0], s2[1]]).concat([["יעד הוצאות", "", "line"]]))) : null,
         table,
         notes.length ? h("div", null, h("h2", { style: "font-size:15px;margin-bottom:6px", text: "נקודות לבדיקה בפגישה" }), h("ul", { style: "margin:0;padding-inline-start:20px;font-size:13.5px;display:flex;flex-direction:column;gap:3px" }, notes.map((x) => h("li", { text: x[1] })))) : null),
-      h("div", { class: "foot" }, h("span", { text: "כל הסכומים במחירי היום. פרמטרי מס וביטוח לאומי לשנת " + P.year + "; לא כולל מס רווחי הון. התחזית מבוססת על הנחות ואינה התחייבות לתשואה." }))),
-    !P.planner ? h("p", { class: "note noprint", text: "שם המתכנן ופרטי הקשר בראש הדוח נקבעים במסך ״פרמטרים״." }) : null);
+      page2,
+      h("div", { class: "foot" }, h("span", { text: "כל הסכומים במחירי היום, כלומר בכוח הקנייה של היום. פרמטרי מס וביטוח לאומי לשנת " + P.year + "; לא כולל מס רווחי הון. התחזית מבוססת על הנחות ואינה התחייבות לתשואה." }))),
+    !P.planner && !ui.cv ? h("p", { class: "note noprint", text: "שם המתכנן ופרטי הקשר בראש הדוח נקבעים במסך ״פרמטרים״." }) : null);
+}
+function whatIf(c, R){
+  const pri = R.pri, retired = R.drawIdx <= R.start;
+  let sp = 0, sh = 0;
+  const o1 = h("div", { class: "big2" }), o2 = h("div", { style: "font-weight:600;font-size:17px" }), o3 = h("div", { class: "note" });
+  const v1 = h("b", { class: "num" }), v2 = h("b");
+  const calc = () => {
+    const ov = { spendPct: sp }; if (!retired && sh) ov.retP = pri.ret + sh;
+    const r = simulate(c, ov);
+    o1.textContent = r.fy ? (r.fy.gap > 0 ? "משלימים מהחסכונות " + money(r.fy.gap) + " בחודש" : "נשאר עודף של " + money(-r.fy.gap) + " בחודש") : "—";
+    o1.className = "big2 " + (r.fy && r.fy.gap > 0 ? "" : "pos");
+    o2.textContent = r.depAge != null ? "החסכונות ייגמרו בגיל " + ageText(r.depAge) : "החסכונות מחזיקים עד גיל " + r.horizon + " ומעבר";
+    o2.style.color = r.depAge != null ? "var(--bad)" : "var(--good)";
+    o3.textContent = "הוצאה חודשית " + money(c.spend.target * (1 + sp / 100)) + (retired ? "" : " · פרישה בגיל " + ageText(pri.ret + sh)) + ". בשנה הראשונה לפרישה, במחירי היום.";
+    v1.textContent = sp ? (sp > 0 ? "+" : "") + sp + "%" : "כמו בתוכנית";
+    v2.textContent = sh ? ageText(pri.ret + sh) + " (" + (sh > 0 ? "מאוחר ב-" : "מוקדם ב-") + Math.abs(sh) + (Math.abs(sh) === 1 ? " שנה" : " שנים") + ")" : ageText(pri.ret) + " כמו בתוכנית";
+  };
+  const r1 = h("input", { type: "range", id: "wi-spend", min: "-30", max: "30", step: "5", value: "0" });
+  r1.addEventListener("input", () => { sp = Number(r1.value); calc(); });
+  const minSh = Math.max(-5, Math.ceil(55 - pri.ret)), maxSh = Math.min(5, Math.floor(75 - pri.ret));
+  const r2 = h("input", { type: "range", id: "wi-ret", min: String(minSh), max: String(maxSh), step: "1", value: "0" });
+  r2.addEventListener("input", () => { sh = Number(r2.value); calc(); });
+  calc();
+  const ctrls = h("div", { style: "display:flex;flex-direction:column;gap:16px" },
+    h("div", { class: "rng" }, h("label", { for: "wi-spend" }, h("span", { text: "אם נוציא יותר או פחות בחודש" }), v1), r1, h("div", { class: "ends" }, h("span", { text: "פחות 30%" }), h("span", { text: "יותר 30%" }))),
+    retired ? null : h("div", { class: "rng" }, h("label", { for: "wi-ret" }, h("span", { text: "אם נפרוש מוקדם או מאוחר יותר" }), v2), r2, h("div", { class: "ends" }, h("span", { text: "מוקדם יותר" }), h("span", { text: "מאוחר יותר" }))));
+  const actions = h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
+    h("button", { type: "button", text: "חזרה לתוכנית", onclick: () => { sp = 0; sh = 0; r1.value = "0"; r2.value = "0"; calc(); } }),
+    ui.cv ? null : h("button", { type: "button", class: "ghost", text: "שמור כתרחיש", onclick: () => {
+      if (!sp && !sh){ toast("הזיזו את אחד המחוונים קודם"); return; }
+      const name = [sh ? "פרישה בגיל " + ageText(pri.ret + sh) : "", sp ? "הוצאות " + (sp > 0 ? "+" : "") + sp + "%" : ""].filter(Boolean).join(", ");
+      c.scenarios.push({ id: uid(), name, retP: sh ? pri.ret + sh : null, retS: null, retDelta: 0, spendPct: sp, extraSave: 0, horizon: null }); commit(c, "התרחיש נשמר");
+    } }));
+  return h("section", { class: "noprint" }, h("h2", { text: "בדיקה מהירה: מה אם…" }),
+    h("div", { class: "panel whatif" }, ctrls, h("div", { class: "wres", role: "status", "aria-live": "polite" }, o1, o2, o3, actions)));
 }
 function viewOverview(c, R){
   const wrap = h("div", { style: "display:flex;flex-direction:column;gap:22px" });
@@ -1596,48 +1775,51 @@ function viewOverview(c, R){
   const retired = R.drawIdx <= R.start;
   const meter = h("div", { class: "meter", role: "img", "aria-label": "כיסוי ההוצאות מהכנסה שוטפת" }, h("span", { style: "width:" + (cover == null ? 0 : clamp(cover * 100, 0, 100)) + "%;background:" + (cover != null && cover >= 1 ? "var(--good)" : "var(--c1)") }));
   const left = h("div", { class: "panel" },
-    h("span", { class: "lbl", text: retired ? "הכנסה נטו ב-12 החודשים הקרובים" : "הכנסה נטו בשנה הראשונה לפרישה" }),
+    h("span", { class: "lbl", text: retired ? "נכנס לחשבון כל חודש, נטו, בשנה הקרובה" : "נכנס לחשבון כל חודש, נטו, בשנה הראשונה לפרישה" }),
     h("div", { class: "big num" }, fy ? money(fy.net) : "—", h("small", { text: "לחודש" })),
-    h("div", { class: "kv" }, h("span", { text: "יעד הוצאות" }), h("b", { class: "num", text: fy ? money(fy.spend) : money(c.spend.target) })),
+    h("div", { class: "kv" }, h("span", { text: "יעד ההוצאות החודשי" }), h("b", { class: "num", text: fy ? money(fy.spend) : money(c.spend.target) })),
     meter,
-    h("div", { class: "kv" }, h("span", { text: cover == null ? "" : "ההכנסה השוטפת מכסה " + Math.round(cover * 100) + "% מההוצאות" }), h("b", { class: "num " + (fy ? (fy.gap > 0 ? "neg" : "pos") : ""), text: fy ? (fy.gap > 0 ? "פער " + money(fy.gap) : "עודף " + money(-fy.gap)) : "" })),
-    h("p", { class: "note", text: "במחירי היום, אחרי מס. הפער נמשך מההון הנזיל." }));
+    h("div", { class: "kv" }, h("span", null, cover == null ? "" : "ההכנסה מכסה " + Math.round(cover * 100) + "% מההוצאות", qm(HELP.gap)), h("b", { class: "num " + (fy ? (fy.gap > 0 ? "neg" : "pos") : ""), text: fy ? (fy.gap > 0 ? "חסר " + money(fy.gap) : "עודף " + money(-fy.gap)) : "" })),
+    h("p", { class: "note" }, "במחירי היום, אחרי מס. מה שחסר משלימים מהחסכונות.", qm(HELP.real)));
   const right = h("div", { class: "panel" },
     h("span", { class: "lbl", text: "עמידות התוכנית" }),
     h("div", { class: "verdict " + v.cls, text: v.text }),
-    h("div", { class: "kv" }, h("span", { text: "הוצאה חודשית ברת-קיימא עד גיל " + R.horizon }), h("b", { class: "num", text: money(sus) })),
-    h("div", { class: "kv" }, h("span", { text: "לעומת היעד" }), h("b", { class: "num " + (sus >= c.spend.target ? "pos" : "neg"), text: signed(sus - c.spend.target) })),
-    h("div", { class: "kv" }, h("span", { text: "הון נזיל בגיל " + R.horizon }), h("b", { class: "num", text: money(R.endLiq) })),
-    h("div", { class: "kv" }, h("span", { text: "סך הון בגיל " + R.horizon + " (כולל נכסים)" }), h("b", { class: "num", text: money(R.endTotal) })));
+    h("div", { class: "kv" }, h("span", null, "כמה אפשר להוציא בחודש בלי שהכסף ייגמר", qm(HELP.sus)), h("b", { class: "num", text: money(sus) })),
+    h("div", { class: "kv" }, h("span", { text: "לעומת יעד ההוצאות" }), h("b", { class: "num " + (sus >= c.spend.target ? "pos" : "neg"), text: signed(sus - c.spend.target) })),
+    h("div", { class: "kv" }, h("span", null, "חסכונות זמינים בגיל " + R.horizon, qm(HELP.liq)), h("b", { class: "num", text: money(R.endLiq) })),
+    h("div", { class: "kv" }, h("span", { text: "כל הרכוש בגיל " + R.horizon + " (כולל נדל״ן)" }), h("b", { class: "num", text: money(R.endTotal) })));
   wrap.appendChild(h("div", { class: "hero" }, left, right));
+  if (c.spend.target > 0 && R.fy) wrap.appendChild(whatIf(c, R));
 
   const now = nowIdx(), yrs = (R.pri.retIdx - now) / 12;
   const tiles = h("div", { class: "tiles" },
     tile("גיל פרישה: " + memName(R.pri), ageText(R.pri.ret), yrs > 0 ? idxYM(R.pri.retIdx) + " · בעוד " + (yrs >= 1 ? fmt2.format(Math.round(yrs * 10) / 10) + " שנים" : Math.round(yrs * 12) + " חודשים") : "כבר בפרישה"),
-    c.products.length ? tile("צבירה פנסיונית במימוש", money(R.capPension), "כל המוצרים, בגיל המימוש של כל אחד") : null,
-    tile("קצבאות חודשיות ברוטו", money(R.annuity + sumBy(c.incomes.filter((i) => i.kind === "budget" || i.kind === "annuity"), (i) => i.amount)), "כשכל הקצבאות משולמות; מוצרים לפי מקדמי ההמרה"),
-    tile(retired ? "הון נזיל היום" : "הון נזיל בתחילת הפרישה", money(R.liqAtDraw != null ? R.liqAtDraw : R.init.liq), retired ? "תיקים, פיקדונות ועו״ש" : "כולל השתלמות וגמל להשקעה שנמשכו"),
-    c.currentNet > 0 && fy ? tile("שיעור תחלופה", pct(fy.net / c.currentNet * 100, 0), "הכנסה נטו בפרישה מול היום") : null,
+    c.products.length ? tile("חיסכון פנסיוני בפרישה", money(R.capPension), "כל המוצרים, בגיל המימוש של כל אחד") : null,
+    tile(["קצבאות לחודש לפני מס", R.annuity > 0 ? qm(HELP.coef) : null], money(R.annuity + sumBy(c.incomes.filter((i) => i.kind === "budget" || i.kind === "annuity"), (i) => i.amount)), "כשכל הקצבאות משולמות"),
+    tile([retired ? "חסכונות זמינים היום" : "חסכונות זמינים בפרישה", qm(HELP.liq)], money(R.liqAtDraw != null ? R.liqAtDraw : R.init.liq), retired ? "תיקים, פיקדונות ועו״ש" : "כולל השתלמות וגמל להשקעה"),
+    c.currentNet > 0 && fy ? tile(["כמה מההכנסה של היום נשאר", qm(HELP.repl)], pct(fy.net / c.currentNet * 100, 0), "שיעור תחלופה") : null,
     fy ? tile(retired ? "מס חודשי צפוי" : "מס חודשי בשנה הראשונה", money(fy.tax), fy.gross > 0 ? "שיעור אפקטיבי " + pct(fy.tax / fy.gross * 100) : "") : null);
   wrap.appendChild(tiles);
 
   const hasDraw = R.rows.some((r) => r.dm > 0);
   wrap.appendChild(h("div", { class: "grid2" },
     h("div", { class: "panel" },
-      h("h3", { text: "מימון ההוצאות בפרישה" }),
-      h("p", { class: "note", text: "ממוצע חודשי לפי גיל " + memName(R.pri) + ". הקו: יעד ההוצאות. מה שמעל הקו נחסך." }),
+      h("h3", { text: "ממה ימומנו ההוצאות בכל גיל" }),
+      h("p", { class: "note", text: "ממוצע חודשי לפי גיל " + memName(R.pri) + ". הקו: יעד ההוצאות. לחיצה על שנה נועלת את הפירוט." }),
       hasDraw ? incomeChart(R) : emptyBox("טווח התכנון מסתיים לפני הפרישה.", null),
       legend(INC_SERIES.filter((s, j) => R.rows.some((r) => [r.annNet, r.btl, r.othNet, r.draw][j] > 0.5)).map((s) => [s[0], s[1]]).concat(R.short > 0 ? [["גירעון לא ממומן", "", "short"]] : []).concat([["הוצאות", "", "line"]]))),
     h("div", { class: "panel" },
-      h("h3", { text: "הון לאורך זמן" }),
+      h("h3", { text: "הכסף לאורך השנים" }),
       h("p", { class: "note", text: "סוף כל שנה, במחירי היום. החיסכון הפנסיוני יורד לאפס כשהוא הופך לקצבה." }),
       capitalChart(R),
       legend(CAP_SERIES.filter((s) => R.init[s[2]] > 0.5 || R.rows.some((r) => r[s[2]] > 0.5)).map((s) => [s[0], s[1]])))));
 
-  const ck = checks(c, R);
-  wrap.appendChild(h("section", null, h("h2", { text: "בדיקות ונקודות לתשומת לב" }),
-    h("div", { class: "panel" }, h("ul", { class: "checks" }, ck.map((x) => h("li", null, h("span", { class: "pill " + LVL[x[0]][1], text: LVL[x[0]][0] }), h("span", { text: x[1] }),
-      x[2] ? h("button", { type: "button", class: "ghost act", text: x[3], onclick: () => { ui.tab = x[2]; saveUI(); render(); window.scrollTo(0, 0); } }) : h("span")))))));
+  if (!ui.cv){
+    const ck = checks(c, R);
+    wrap.appendChild(h("section", null, h("h2", { text: "בדיקות ונקודות לתשומת לב" }),
+      h("div", { class: "panel" }, h("ul", { class: "checks" }, ck.map((x) => h("li", null, h("span", { class: "pill " + LVL[x[0]][1], text: LVL[x[0]][0] }), h("span", { text: x[1] }),
+        x[2] ? h("button", { type: "button", class: "ghost act", text: x[3], onclick: () => { ui.tab = x[2]; saveUI(); render(); window.scrollTo(0, 0); } }) : h("span")))))));
+  }
   return wrap;
 }
 
@@ -1754,7 +1936,7 @@ function viewIncome(c, R){
   const ex = P.ceiling * exemptPct(P.year) / 100;
   wrap.appendChild(h("section", null, h("h2", { text: "איך מחושב המס" }),
     h("div", { class: "panel", style: "display:flex;flex-direction:column;gap:6px" },
-      h("div", { class: "kv" }, h("span", { text: "פטור מרבי לקצבה מזכה (" + P.year + ")" }), h("b", { class: "num", text: money(ex) + " לחודש" })),
+      h("div", { class: "kv" }, h("span", null, "פטור מרבי לקצבה מזכה (" + P.year + ")", qm(HELP.qual)), h("b", { class: "num", text: money(ex) + " לחודש" })),
       h("div", { class: "kv" }, h("span", { text: "שיעור הפטור" }), h("b", { class: "num", text: pct(P.exemptNow) + " עד 2027, " + pct(P.exempt2028) + " מ-2028" })),
       h("div", { class: "kv" }, h("span", { text: "שווי נקודת זיכוי" }), h("b", { class: "num", text: money(P.credit) + " לחודש" })),
       h("p", { class: "note", style: "margin-top:6px", text: "לכל אחד מבני הזוג בנפרד: קצבאות מזכות פחות הפטור (מגיל הפרישה החוקי), ועוד הכנסות לפי מדרגות, מחושבות במדרגות המס, פחות נקודות הזיכוי. שכר דירה במסלול 10% וקצבת ביטוח לאומי פטורה. מס רווחי הון על משיכות מההון הנזיל עדיין לא מחושב." }))));
@@ -1858,8 +2040,8 @@ function viewScen(c, R){
     const d = big.r.endLiq - R.endLiq;
     if (Math.abs(d) >= 1000) head = big.col.name + (d < 0 ? " מוריד" : " מעלה") + " את ההון הנזיל בסוף התקופה ב-" + moneyS(Math.abs(d));
   }
-  wrap.appendChild(h("div", { class: "shead" }, h("h2", { text: head }), c.scenarios.length < 8 ? h("button", { type: "button", class: "ghost", text: "+ תרחיש חדש", onclick: () => scenForm(c) }) : null));
-  if (presets.length && c.scenarios.length < 8) wrap.appendChild(h("div", { class: "chips" }, h("span", { class: "note", style: "align-self:center", text: "הוספה מהירה:" }),
+  wrap.appendChild(h("div", { class: "shead" }, h("h2", { text: head }), c.scenarios.length < 8 && !ui.cv ? h("button", { type: "button", class: "ghost", text: "+ תרחיש חדש", onclick: () => scenForm(c) }) : null));
+  if (presets.length && c.scenarios.length < 8 && !ui.cv) wrap.appendChild(h("div", { class: "chips" }, h("span", { class: "note", style: "align-self:center", text: "הוספה מהירה:" }),
     presets.map((p) => h("button", { type: "button", text: "+ " + p[0], onclick: () => { c.scenarios.push(Object.assign({ id: uid(), name: p[0], retP: null, retS: null, retDelta: 0, spendPct: 0, extraSave: 0, horizon: null }, p[1])); commit(c, "התרחיש נוסף"); } }))));
   if (c.scenarios.length){
     const shown = res.filter((x) => !ui.hide[x.col.id]);
@@ -1883,11 +2065,11 @@ function viewScen(c, R){
     ["פער חודשי בשנה הראשונה", (x) => (x.r.fy ? signed(-x.r.fy.gap) : "—"), (x) => (x.r.fy ? (x.r.fy.gap > 0 ? "neg" : "pos") : "")],
     ["הון נזיל בתחילת הפרישה", (x) => money(x.r.liqAtDraw)],
     ["ההון הנזיל מחזיק", (x) => (x.r.depAge != null ? "עד גיל " + ageText(x.r.depAge) : "עד גיל " + x.r.horizon + "+"), (x) => (x.r.depAge != null ? "neg" : "pos")],
-    ["הוצאה חודשית ברת-קיימא", (x) => money(x.sus)],
+    ["כמה אפשר להוציא בחודש בלי שהכסף ייגמר", (x) => money(x.sus)],
     ["הון נזיל בסוף התקופה", (x) => money(x.r.endLiq)],
     ["סך הון בסוף התקופה", (x) => money(x.r.endTotal)]
   ];
-  const headRow = h("tr", null, h("th", { text: "" }), res.map((x) => h("th", { class: "n" }, h("div", { text: x.col.name }), x.col.s ? editBtn(() => scenForm(c, x.col.s)) : h("span", { class: "note", text: "התיק כפי שהוזן" }))));
+  const headRow = h("tr", null, h("th", { text: "" }), res.map((x) => h("th", { class: "n" }, h("div", { text: x.col.name }), x.col.s ? editBtn(() => scenForm(c, x.col.s)) : h("span", { class: "note", text: "התוכנית כפי שהיא" }))));
   const body = h("tbody", null, rowsDef.map((rd) => h("tr", null, h("td", { text: rd[0] }), res.map((x) => td(rd[1](x), "n num " + (rd[2] ? rd[2](x) : ""))))));
   wrap.appendChild(h("div", { class: "panel" }, h("div", { class: "tblwrap" }, h("table", null, h("thead", null, headRow), body))));
   wrap.appendChild(h("p", { class: "note", text: "כל תרחיש מריץ את אותה תחזית עם השינויים שלו. שינוי תשואה חל על כל האפיקים הפיננסיים; הוצאה ברת-קיימא היא היעד החודשי הגבוה ביותר שבו ההון הנזיל לא נגמר עד סוף טווח התכנון." }));
@@ -1949,6 +2131,7 @@ function render(){
 window.__RP = { simulate, sustainable, sampleClients, bracketTax, legalAge, getState: () => state };
 load();
 if (theme !== "system") applyTheme();
+applyScale();
 lastSaved = JSON.stringify(state);
 render();
 })();
