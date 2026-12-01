@@ -1722,7 +1722,9 @@ function renderTopbar(c){
   const mem = memInfo(c), now = nowIdx();
   const who = mem.map((x) => memName(x) + ", " + Math.floor(ageAt(x, now))).join(" · ");
   return h("header", { class: "topbar" },
-    h("div", null, h("h1", { text: c.name }),
+    h("div", null,
+      ui.cv ? null : h("button", { type: "button", class: "ghost back withic noprint", onclick: () => { ui.cid = null; saveUI(); render(); window.scrollTo(0, 0); } }, icon("back", 16), "כל הלקוחות"),
+      h("h1", { text: c.name }),
       ui.cv ? h("div", { class: "sub", text: "תכנון הפרישה שלכם · נכון ל-" + new Date().toLocaleDateString("he-IL") })
         : h("div", { class: "sub" }, h("span", { class: "pill", text: TYPES[c.type] }), " ", who, c.updated ? " · עודכן " + dateHe(c.updated) : "")),
     h("div", { class: "tools noprint" }, displayTools(),
