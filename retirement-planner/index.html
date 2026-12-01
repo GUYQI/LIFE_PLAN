@@ -192,6 +192,15 @@ textarea{min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 .mods b{display:block;font-weight:600}
 .mods span{color:var(--muted);font-size:13px}
 .ic{display:inline-flex}
+.sbox{position:relative;width:min(100%,320px)}
+.sbox .search{max-width:none}
+.plist{position:absolute;top:calc(100% + 4px);inset-inline:0;z-index:30;list-style:none;margin:0;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(10,12,24,.16);max-height:360px;overflow:auto}
+.plist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.plist li .note{font-size:13px}
+.plist li>.note{grid-column:1}
+.plist li .pid{grid-column:2;grid-row:1/3;align-self:center;font-size:13px;color:var(--muted)}
+.plist li.on{background:var(--accent-soft)}
+.plist.empty1{padding:12px;font-size:14px;color:var(--muted)}
 button{min-height:40px}
 button.ghost{min-height:36px}
 tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--ink) 3.5%,var(--panel))}
@@ -332,7 +341,7 @@ const DEF_PARAMS = () => ({
 const uid = () => Math.random().toString(36).slice(2, 9);
 const blank = () => ({ v: 1, params: DEF_PARAMS(), clients: [] });
 let state = blank();
-let ui = { cid: null, tab: "overview", filter: "all", q: "", tmode: "m", tret: false, report: false, hide: {}, cv: false };
+let ui = { sOpen: false, sIdx: 0, cid: null, tab: "overview", filter: "all", q: "", tmode: "m", tret: false, report: false, hide: {}, cv: false };
 let storageOK = true;
 let priv = false;
 let theme = "system";
@@ -349,7 +358,7 @@ const arr = (x) => (Array.isArray(x) ? x.slice(0, 300) : []);
 const pick = (x, map, d) => (Object.prototype.hasOwnProperty.call(map, x) ? x : d);
 
 function newMember(gender){
-  return { id: uid(), name: "", gender: gender || "m", birth: "1970-01", retireMode: "legal", retireAge: null, points: gender === "f" ? 2.75 : 2.25, exemptAlloc: 100 };
+  return { id: uid(), name: "", idNum: "", gender: gender || "m", birth: "1970-01", retireMode: "legal", retireAge: null, points: gender === "f" ? 2.75 : 2.25, exemptAlloc: 100 };
 }
 function newClient(){
   return normClient({ id: uid(), name: "לקוח חדש", type: "general", members: [newMember("m")], created: new Date().toISOString() });
@@ -375,7 +384,8 @@ function normClient(o){
     id: nStr(m.id) || uid(), name: nStr(m.name, 40), gender: m.gender === "f" ? "f" : "m",
     birth: /^\d{4}-(0[1-9]|1[0-2])$/.test(String(m.birth)) ? String(m.birth) : "1970-01",
     retireMode: m.retireMode === "custom" ? "custom" : "legal", retireAge: nOpt(m.retireAge),
-    points: nNum(m.points, m.gender === "f" ? 2.75 : 2.25), exemptAlloc: clamp(nNum(m.exemptAlloc, 100), 0, 100)
+    points: nNum(m.points, m.gender === "f" ? 2.75 : 2.25), exemptAlloc: clamp(nNum(m.exemptAlloc, 100), 0, 100),
+    idNum: String(m.idNum == null ? "" : m.idNum).replace(/\D/g, "").slice(0, 9)
   }));
   if (!c.members.length) c.members = [newMember("m")];
   const ids = c.members.map((m) => m.id);
@@ -564,6 +574,17 @@ function parseYM(s){
   m = s.match(/^(\d{4})$/); if (m) return mk(+m[1], 1);
   return null;
 }
+/* Israeli ID check digit (Luhn variant). */
+function validTz(v){
+  let id = String(v).replace(/\D/g, "");
+  if (!id || id.length > 9) return false;
+  id = id.padStart(9, "0");
+  let sum = 0;
+  for (let i = 0; i < 9; i++){ let d = +id[i] * ((i % 2) + 1); if (d > 9) d -= 9; sum += d; }
+  return sum % 10 === 0;
+}
+const tzNorm = (v) => { const d = String(v || "").replace(/\D/g, ""); return d ? d.padStart(9, "0") : ""; };
+const tzErr = (v, label) => (String(v || "").trim() && !validTz(v) ? "מספר ת.ז לא תקין" + (label ? " (" + label + ")" : "") + ": בדקו את הספרות, כולל ספרת הביקורת." : "");
 const ymShow = (b) => (b ? b.slice(5, 7) + "/" + b.slice(0, 4) : "");
 const nowIdx = () => { const d = new Date(); return d.getFullYear() * 12 + d.getMonth(); };
 const idxYM = (i) => String((i % 12) + 1).padStart(2, "0") + "/" + Math.floor(i / 12);
@@ -878,6 +899,7 @@ function openForm(o){
         out[f.k] = v;
       }
       if (o.validate){ const m = o.validate(out); if (m){ errBox.textContent = m; return; } }
+      if (o.beforeSave) o.beforeSave(out);
       close(); o.onSave(out);
     } },
     { text: "ביטול", fn: (close) => close() }
@@ -901,9 +923,18 @@ const ownerOpts = (c) => c.members.map((m, i) => [m.id, m.name || (i === 0 ? "ל
 const objOpts = (map) => Object.keys(map).map((k) => [k, map[k]]);
 
 /* ================= forms ================= */
+/* An ID that already belongs to another file: name it, so the planner doesn't open a second file by mistake. */
+function dupTz(ids, exceptClient){
+  for (const v of ids){
+    const t = tzNorm(v); if (!t) continue;
+    for (const c of state.clients){ if (c === exceptClient) continue; const m = c.members.find((x) => x.idNum === t); if (m) return "ת.ז " + t + " כבר קיימת בתיק \"" + c.name + "\" (" + (m.name || "ללא שם") + ")."; }
+  }
+  return "";
+}
 function newClientForm(){
   openForm({
     title: "לקוח חדש", saveLabel: "צור תיק",
+    validate: (o) => tzErr(o.pTz, "לקוח ראשי") || tzErr(o.sTz, "בן/בת זוג") || (o.sTz && !o.sBirth ? "הוזנה ת.ז לבן/בת זוג: הזינו גם תאריך לידה." : "") || dupTz([o.pTz, o.sTz]),
     intro: "הפרטים הבסיסיים מספיקים כדי להתחיל. חיסכון, הכנסות והוצאות מוסיפים אחר כך בלשוניות.",
     fields: [
       { k: "name", t: "text", l: "שם התיק (לקוח או משק בית)", req: true, full: true, ph: "למשל: משפחת כהן" },
@@ -913,16 +944,18 @@ function newClientForm(){
       { k: "pName", t: "text", l: "שם פרטי" },
       { k: "pGender", t: "select", l: "מגדר", opts: [["m", "גבר"], ["f", "אישה"]] },
       { k: "pBirth", t: "ym", l: "חודש ושנת לידה", req: true },
+      { k: "pTz", t: "text", l: "ת.ז (לא חובה)", ph: "9 ספרות" },
       { t: "sec", l: "בן/בת זוג (לא חובה)" },
       { k: "sName", t: "text", l: "שם פרטי" },
       { k: "sGender", t: "select", l: "מגדר", opts: [["f", "אישה"], ["m", "גבר"]] },
-      { k: "sBirth", t: "ym", l: "חודש ושנת לידה", hint: "משאירים ריק אם אין" }
+      { k: "sBirth", t: "ym", l: "חודש ושנת לידה", hint: "משאירים ריק אם אין" },
+      { k: "sTz", t: "text", l: "ת.ז (לא חובה)", ph: "9 ספרות" }
     ],
     onSave: (o) => {
       const c = newClient();
       c.name = o.name; c.type = o.type; c.spend.target = o.target; c.created = new Date().toISOString();
-      const p = c.members[0]; p.name = o.pName; p.gender = o.pGender; p.birth = o.pBirth; p.points = o.pGender === "f" ? 2.75 : 2.25;
-      if (o.sBirth){ const s = newMember(o.sGender); s.name = o.sName; s.birth = o.sBirth; c.members.push(s); }
+      const p = c.members[0]; p.name = o.pName; p.gender = o.pGender; p.birth = o.pBirth; p.points = o.pGender === "f" ? 2.75 : 2.25; p.idNum = tzNorm(o.pTz);
+      if (o.sBirth){ const s = newMember(o.sGender); s.name = o.sName; s.birth = o.sBirth; s.idNum = tzNorm(o.sTz); c.members.push(s); }
       if (o.type === "retiree" || o.type === "retself"){
         const now = nowIdx();
         c.members.forEach((m) => { const age = (now - bIdx(m.birth)) / 12; if (age < legalAge(m)){ m.retireMode = "custom"; m.retireAge = Math.floor(age * 12) / 12; } });
@@ -959,12 +992,14 @@ function memberForm(c, m){
       { k: "name", t: "text", l: "שם פרטי" },
       { k: "gender", t: "select", l: "מגדר", opts: [["m", "גבר"], ["f", "אישה"]] },
       { k: "birth", t: "ym", l: "חודש ושנת לידה", req: true },
+      { k: "idNum", t: "text", l: "ת.ז (לא חובה)", ph: "9 ספרות" },
       { k: "retireMode", t: "select", l: "גיל פרישה בתכנון", opts: [["legal", "לפי גיל הפרישה החוקי"], ["custom", "גיל אחר (מוקדם או מאוחר)"]] },
       { k: "retireAge", t: "age", l: "גיל פרישה מתוכנן", opt: true, min: 40, max: 85, hint: "רק אם נבחר גיל אחר. אפשר שברים: 64.5 = 64 ו-6 חודשים" },
       { k: "points", t: "num", l: "נקודות זיכוי במס", hint: "ברירת מחדל: גבר 2.25, אישה 2.75", zero: true },
       { k: "exemptAlloc", t: "num", l: "חלק מהפטור לקצבה מזכה שמוקצה לקצבה (%)", min: 0, max: 100, zero: true, hint: "100% אם לא נמשכו מענקים פטורים (נוסחת השילוב)" }
     ],
-    validate: (o) => (o.retireMode === "custom" && o.retireAge == null ? "בחרתם גיל פרישה אחר: הזינו גיל." : ""),
+    validate: (o) => tzErr(o.idNum) || dupTz([o.idNum], c) || (c.members.some((x) => x !== m && o.idNum && x.idNum === tzNorm(o.idNum)) ? "ת.ז זהה לבן/בת הזוג." : "") || (o.retireMode === "custom" && o.retireAge == null ? "בחרתם גיל פרישה אחר: הזינו גיל." : ""),
+    beforeSave: (o) => { o.idNum = tzNorm(o.idNum); },
     onSave: (o) => { if (isNew){ const n = Object.assign(v, o); c.members.push(n); } else Object.assign(m, o); commit(c); },
     deleteLabel: "הסר בן/בת זוג",
     onDelete: isNew || c.members[0] === m ? null : () => {
@@ -1242,8 +1277,8 @@ function sampleClients(){
   const a = normClient({
     id: uid(), name: "משפחת לוי", type: "self", sample: true, currentNet: 34000, created: new Date().toISOString(),
     members: [
-      { id: "m1", name: "דני", gender: "m", birth: "1968-03", retireMode: "legal", points: 2.25, exemptAlloc: 100 },
-      { id: "m2", name: "מיכל", gender: "f", birth: "1970-08", retireMode: "legal", points: 2.75, exemptAlloc: 100 }
+      { id: "m1", name: "דני", idNum: "031254782", gender: "m", birth: "1968-03", retireMode: "legal", points: 2.25, exemptAlloc: 100 },
+      { id: "m2", name: "מיכל", idNum: "035612498", gender: "f", birth: "1970-08", retireMode: "legal", points: 2.75, exemptAlloc: 100 }
     ],
     assume: { horizon: 95, retPension: 3.5, retLiquid: 3, coef: 200 },
     products: [
@@ -1275,7 +1310,7 @@ function sampleClients(){
   });
   const b = normClient({
     id: uid(), name: "רות כהן", type: "retiree", sample: true, created: new Date().toISOString(),
-    members: [{ id: "r1", name: "רות", gender: "f", birth: "1957-11", retireMode: "legal", points: 2.75, exemptAlloc: 100 }],
+    members: [{ id: "r1", name: "רות", idNum: "058732140", gender: "f", birth: "1957-11", retireMode: "legal", points: 2.75, exemptAlloc: 100 }],
     assume: { horizon: 95, retPension: 3, retLiquid: 2.5, coef: 200 },
     incomes: [
       { owner: "r1", kind: "annuity", label: "קצבה מקרן פנסיה (מנורה מבטחים)", amount: 7400, from: 62, tax: "auto" },
@@ -1594,10 +1629,9 @@ function renderHome(){
   }
   const q = ui.q.trim();
   const nNeed = state.clients.filter((c) => needs(c).length).length;
-  const list = state.clients.filter((c) => (ui.filter === "all" || (ui.filter === "need" ? needs(c).length > 0 : c.type === ui.filter)) && (!q || c.name.indexOf(q) >= 0 || c.members.some((m) => m.name.indexOf(q) >= 0)));
+  const list = state.clients.filter((c) => (ui.filter === "all" || (ui.filter === "need" ? needs(c).length > 0 : c.type === ui.filter)) && (!q || clientMatches(c, q)));
   const chip = (v, t) => h("button", { type: "button", "aria-pressed": String(ui.filter === v), text: t, onclick: () => { ui.filter = v; saveUI(); render(); } });
-  const search = h("input", { type: "text", class: "search", placeholder: "חיפוש לפי שם", "aria-label": "חיפוש לקוח", "data-fk": "search", value: ui.q });
-  search.addEventListener("input", () => { ui.q = search.value; render(); });
+  const search = searchBox();
   kids.push(h("section", null,
     h("div", { class: "bar" },
       h("div", { class: "chips", role: "group", "aria-label": "סינון תיקים" }, chip("all", "הכול (" + state.clients.length + ")"), nNeed ? chip("need", "צריכים השלמה (" + nNeed + ")") : null, Object.keys(TYPES).map((k) => chip(k, TYPES[k]))),
@@ -1605,6 +1639,45 @@ function renderHome(){
     list.length ? h("div", { class: "cards" }, list.map(clientCard)) : emptyBox("אין לקוחות שמתאימים לסינון.", null)));
   if (!state.clients.some((c) => c.sample)) kids.push(h("p", { class: "note" }, "רוצים לראות איך זה נראה מלא? ", h("button", { type: "button", class: "ghost", text: "טענו שני לקוחות לדוגמה", onclick: loadSamples })));
   return kids;
+}
+function clientMatches(c, q){
+  const d = q.replace(/\D/g, ""), t = q.toLowerCase();
+  if (d.length >= 2 && d.length === q.replace(/[\s-]/g, "").length) return c.members.some((m) => m.idNum.indexOf(d) >= 0);
+  return c.name.toLowerCase().indexOf(t) >= 0 || c.members.some((m) => m.name.toLowerCase().indexOf(t) >= 0);
+}
+/* People (not files) that match the query: name of the person or the file, or digits of the ID. */
+function peopleHits(q){
+  q = q.trim(); if (!q) return [];
+  const d = q.replace(/\D/g, ""), byId = d.length >= 2 && d.length === q.replace(/[\s-]/g, "").length, t = q.toLowerCase();
+  const out = [];
+  state.clients.forEach((c) => c.members.forEach((m, i) => {
+    const hit = byId ? m.idNum.indexOf(d) >= 0 : (m.name.toLowerCase().indexOf(t) >= 0 || c.name.toLowerCase().indexOf(t) >= 0);
+    if (hit) out.push({ c, m, i, starts: byId ? m.idNum.indexOf(d) === 0 : m.name.toLowerCase().indexOf(t) === 0 });
+  }));
+  return out.sort((a, b) => (b.starts - a.starts) || a.m.name.localeCompare(b.m.name, "he")).slice(0, 8);
+}
+function openClient(c){ ui.cid = c.id; ui.tab = "overview"; ui.report = false; ui.q = ""; ui.sOpen = false; saveUI(); render(); window.scrollTo(0, 0); }
+function searchBox(){
+  const hits = ui.sOpen ? peopleHits(ui.q) : [];
+  if (ui.sIdx >= hits.length) ui.sIdx = 0;
+  const inp = h("input", { type: "text", class: "search", id: "client-search", role: "combobox", "aria-autocomplete": "list", "aria-expanded": String(hits.length > 0), "aria-controls": "people-list",
+    "aria-activedescendant": hits.length ? "ph-" + ui.sIdx : null, placeholder: "חיפוש לפי שם או ת.ז", "aria-label": "חיפוש לקוח לפי שם או ת.ז", "data-fk": "search", autocomplete: "off", value: ui.q });
+  inp.addEventListener("input", () => { ui.q = inp.value; ui.sOpen = true; ui.sIdx = 0; render(); });
+  inp.addEventListener("focus", () => { if (ui.q && !ui.sOpen){ ui.sOpen = true; render(); } });
+  inp.addEventListener("blur", () => setTimeout(() => { if (ui.sOpen && document.activeElement !== $("client-search")){ ui.sOpen = false; render(); } }, 150));
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && hits.length){ e.preventDefault(); ui.sIdx = (ui.sIdx + 1) % hits.length; render(); }
+    else if (e.key === "ArrowUp" && hits.length){ e.preventDefault(); ui.sIdx = (ui.sIdx - 1 + hits.length) % hits.length; render(); }
+    else if (e.key === "Enter" && hits.length){ e.preventDefault(); openClient(hits[ui.sIdx].c); }
+    else if (e.key === "Escape"){ ui.sOpen = false; if (!hits.length) ui.q = ""; render(); }
+  });
+  const now = nowIdx();
+  const list = hits.length ? h("ul", { class: "plist", id: "people-list", role: "listbox", "aria-label": "אנשים שנמצאו" }, hits.map((x, k) => h("li", { id: "ph-" + k, role: "option", "aria-selected": String(k === ui.sIdx), class: k === ui.sIdx ? "on" : null,
+    onmousedown: (e) => { e.preventDefault(); openClient(x.c); }, onmouseenter: () => { if (ui.sIdx !== k){ ui.sIdx = k; render(); } } },
+    h("span", { class: "pn" }, h("b", { text: x.m.name || (x.i === 0 ? "לקוח ראשי" : "בן/בת זוג") }), h("span", { class: "note", text: " · " + Math.floor((now - bIdx(x.m.birth)) / 12) })),
+    h("span", { class: "note", text: x.c.name + " · " + TYPES[x.c.type] }),
+    h("span", { class: "num pid", text: x.m.idNum ? "ת.ז " + x.m.idNum : "" })))) : (ui.sOpen && ui.q.trim() ? h("div", { class: "plist empty1", text: "לא נמצא אדם בשם או בת.ז הזו" }) : null);
+  return h("div", { class: "sbox" }, inp, list);
 }
 function clientCard(c){
   const R = simulate(c), now = nowIdx(), v = verdictOf(R, c), nd = needs(c);
@@ -1845,6 +1918,7 @@ function viewProfile(c, R){
     h("div", { class: "head" }, h("div", null, h("div", { class: "name", text: memName(x) }), h("div", { class: "sub2", text: (x.m.gender === "f" ? "אישה" : "גבר") + " · נולד/ה " + ymShow(x.m.birth) + " · גיל " + ageText(Math.floor(ageAt(x, now) * 12) / 12) })), h("span", { class: "pill", text: x.i === 0 ? "ראשי" : "בן/בת זוג" })),
     h("div", { class: "kv" }, h("span", { text: "גיל פרישה חוקי" }), h("b", { text: ageText(x.legal) })),
     h("div", { class: "kv" }, h("span", { text: "גיל פרישה בתכנון" }), h("b", { text: ageText(x.ret) + " · " + idxYM(x.retIdx) + (x.m.retireMode === "custom" ? " (מותאם)" : "") })),
+    h("div", { class: "kv" }, h("span", { text: "ת.ז" }), h("b", { class: "num", text: x.m.idNum || "—" })),
     h("div", { class: "kv" }, h("span", { text: "נקודות זיכוי" }), h("b", { class: "num", text: fmt2.format(x.m.points) })),
     h("div", { class: "kv" }, h("span", { text: "פטור לקצבה מזכה מוקצה לקצבה" }), h("b", { class: "num", text: pct(x.m.exemptAlloc, 0) })),
     h("div", { class: "kv" }, h("span"), editBtn(() => memberForm(c, x.m))))));
