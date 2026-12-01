@@ -191,7 +191,64 @@ textarea{min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 .mods div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
 .mods b{display:block;font-weight:600}
 .mods span{color:var(--muted);font-size:13px}
+.ic{display:inline-flex}
+.iconbtn{display:inline-grid;place-items:center;padding:0;width:38px;height:38px;border-radius:10px}
+.privbar .iconbtn{width:34px;height:30px;min-height:30px;padding:0;color:var(--ink)}
+.withic{display:inline-flex;gap:8px;align-items:center}
+.toast{position:fixed;bottom:24px;left:24px;z-index:60;display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-size:14px;box-shadow:0 10px 30px rgba(10,12,24,.25);max-width:calc(100vw - 48px)}
+.toast button{background:transparent;border:0;color:inherit;text-decoration:underline;min-height:0;padding:0 4px;font-weight:600}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-inline-start:6px;vertical-align:middle}
+.checks li .act{justify-self:end}
+.checks li{grid-template-columns:auto minmax(0,1fr) auto}
+button.card.need{border-color:var(--warn);border-width:1.5px}
+button.card.bad{border-color:var(--bad);border-width:1.5px}
+.needbox{background:var(--warn-bg);border-radius:10px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.needbox b{font-weight:600;color:var(--warn)}
+.tblwrap.sticky{max-height:min(70vh,640px);overflow:auto}
+.sticky table{border-collapse:separate;border-spacing:0}
+.sticky thead th{position:sticky;top:0;z-index:2;background:var(--panel)}
+.sticky .s1{position:sticky;right:0;z-index:1;background:var(--panel);min-width:62px;width:62px}
+.sticky .s2{position:sticky;right:62px;z-index:1;background:var(--panel);box-shadow:-6px 0 8px -6px rgba(0,0,0,.25)}
+.sticky thead .s1,.sticky thead .s2{z-index:3}
+.sticky tr.mark td{background:var(--accent-soft)}
+.sticky tr.dep td{background:var(--bad-bg)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.bigopt{position:relative;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:right;border-radius:12px;padding:16px;min-height:auto;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px}
+.bigopt.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.bigopt.drop{border:1.5px dashed var(--muted);background:var(--bg)}
+.bigopt.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.bigopt b{font-size:16px;font-weight:600}
+.bigopt span{font-size:13px;opacity:.9}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.warnbox{background:var(--warn-bg);border-radius:10px;padding:10px 12px;font-size:13.5px}
+details summary{cursor:pointer;color:var(--muted);font-size:14px}
+.report{--bg:#ffffff;--panel:#ffffff;--ink:#161b2e;--muted:#5d6479;--line:#d5d9e6;--accent:#3446c8;--accent-soft:#eef1fd;--good:#1f8a5b;--bad:#c23b3b;--warn:#8a5a06;--good-bg:#e3f4ec;--bad-bg:#fbe7e7;--warn-bg:#f8efd9;--c1:#3446c8;--c2:#00959e;--c3:#d98e04;--c4:#c2456b;color-scheme:light;background:#fff;color:#161b2e;max-width:794px;width:100%;margin:0 auto;border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 28px rgba(10,12,24,.12);overflow:hidden}
+.report .band{background:#3446c8;color:#fff;padding:32px 44px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.report .band h1{font-size:36px;line-height:1.05;margin-top:6px}
+.report .body{padding:22px 44px 18px;display:flex;flex-direction:column;gap:18px}
+.report .lead{display:flex;gap:14px;align-items:center;border:1px solid #cfd8ea;background:#f3f6fc;border-radius:10px;padding:12px 16px;font-size:15.5px}
+.report .lead .ok{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.fig .elab{position:absolute;font-size:12.5px;font-weight:600;line-height:20px;white-space:nowrap;direction:rtl;pointer-events:none}
+.dlg .ferr:empty,.dlg p.note:empty{display:none}
+.figs>div{border-top:3px solid #3446c8;padding-top:8px}
+.figs .l{font-size:12px;color:var(--muted)}
+.figs .v{font-family:var(--f-num);font-size:23px;font-weight:500}
+.report table{font-size:13px}
+.report th,.report td{padding:6px 8px}
+.report .fig{height:230px}
+.report .foot{margin:0 44px;padding:12px 0 22px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:16px}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff}
+  .noprint,.tabs,.banner,header.top,.toast,#modal{display:none!important}
+  .wrap{padding:0;max-width:none}
+  .report{border:0;box-shadow:none;border-radius:0;max-width:none}
+  .fig .tip{display:none!important}
+}
 @media (max-width:600px){
+  .report .band,.report .body{padding-inline:20px}
+  .report .foot{margin:0 20px}
   .inl{grid-template-columns:minmax(0,1fr) 5.5em 5.5em 36px}
   .fig{height:260px}
   th,td{padding:7px 6px}
@@ -210,6 +267,8 @@ textarea{min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 const KEY = "retirement-planner-v1";
 const UI_KEY = "retirement-planner-ui";
 const PRIV_KEY = "retirement-planner-privacy";
+const THEME_KEY = "retirement-planner-theme";
+const BK_KEY = "retirement-planner-lastbackup";
 const MASK = "•••••";
 
 const TYPES = { self: "עצמאי", retiree: "גמלאי", retself: "גמלאי עצמאי", general: "כללי" };
@@ -232,16 +291,19 @@ const DEF_PARAMS = () => ({
   exempt2028: 67,       // שיעור פטור משנת 2028
   btlBase: 1838,        // קצבת אזרח ותיק בסיסית ליחיד
   btlBase80: 1941,      // מגיל 80
-  btlSpouse: 924        // תוספת בן/בת זוג
+  btlSpouse: 924,       // תוספת בן/בת זוג
+  planner: "", contact: ""
 });
 
 /* ================= state ================= */
 const uid = () => Math.random().toString(36).slice(2, 9);
 const blank = () => ({ v: 1, params: DEF_PARAMS(), clients: [] });
 let state = blank();
-let ui = { cid: null, tab: "overview", filter: "all", q: "", tmode: "m" };
+let ui = { cid: null, tab: "overview", filter: "all", q: "", tmode: "m", tret: false, report: false, hide: {} };
 let storageOK = true;
 let priv = false;
+let theme = "system";
+let lastSaved = null;
 let focusKey = null;
 let observers = [];
 const $ = (id) => document.getElementById(id);
@@ -265,6 +327,7 @@ function normParams(o){
   const p = {};
   ["credit", "ceiling", "exemptNow", "exempt2028", "btlBase", "btlBase80", "btlSpouse"].forEach((k) => { p[k] = nNum(o[k], d[k]); });
   p.year = nNum(o.year, d.year);
+  p.planner = nStr(o.planner, 60); p.contact = nStr(o.contact, 80);
   const b = arr(o.brackets).filter((x) => Array.isArray(x) && x.length === 2).map((x) => [x[0] == null ? null : nNum(x[0]), nNum(x[1])]);
   p.brackets = b.length && b[b.length - 1][0] == null ? b : d.brackets;
   return p;
@@ -326,16 +389,34 @@ function load(){
   try { const t = "__t"; localStorage.setItem(t, "1"); localStorage.removeItem(t); } catch (e) { storageOK = false; }
   if (!storageOK) return;
   try { const raw = localStorage.getItem(KEY); if (raw) state = normalize(JSON.parse(raw)); } catch (e) { state = blank(); }
-  try { const u = JSON.parse(localStorage.getItem(UI_KEY) || "{}"); if (u && typeof u === "object") Object.assign(ui, { cid: u.cid || null, tab: pick(u.tab, Object.fromEntries(TABS), "overview"), filter: u.filter || "all", tmode: u.tmode === "y" ? "y" : "m" }); } catch (e) { /* ignore */ }
+  try { const u = JSON.parse(localStorage.getItem(UI_KEY) || "{}"); if (u && typeof u === "object") Object.assign(ui, { cid: u.cid || null, tab: pick(u.tab, Object.fromEntries(TABS), "overview"), filter: u.filter || "all", tmode: u.tmode === "y" ? "y" : "m", tret: !!u.tret }); } catch (e) { /* ignore */ }
   try { priv = localStorage.getItem(PRIV_KEY) === "1"; } catch (e) { /* ignore */ }
+  try { const t = localStorage.getItem(THEME_KEY); if (t === "light" || t === "dark") theme = t; } catch (e) { /* ignore */ }
 }
 function save(){
+  const json = JSON.stringify(state);
+  lastSaved = json;
   if (!storageOK) return;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { storageOK = false; }
+  try { localStorage.setItem(KEY, json); } catch (e) { storageOK = false; }
 }
-function saveUI(){ if (!storageOK) return; try { localStorage.setItem(UI_KEY, JSON.stringify({ cid: ui.cid, tab: ui.tab, filter: ui.filter, tmode: ui.tmode })); } catch (e) { /* ignore */ } }
+function saveUI(){ if (!storageOK) return; try { localStorage.setItem(UI_KEY, JSON.stringify({ cid: ui.cid, tab: ui.tab, filter: ui.filter, tmode: ui.tmode, tret: ui.tret })); } catch (e) { /* ignore */ } }
 function touch(c){ if (c) c.updated = new Date().toISOString(); }
-function commit(c){ touch(c); save(); render(); }
+function commit(c, msg){
+  const prev = lastSaved;
+  touch(c); save(); render();
+  toast(msg || "נשמר", prev ? () => { state = normalize(JSON.parse(prev)); save(); render(); toast("השינוי בוטל"); } : null);
+}
+let toastEl = null, toastT = null;
+function toast(msg, undo){
+  if (toastEl) toastEl.remove();
+  clearTimeout(toastT);
+  const el = h("div", { class: "toast noprint", role: "status" }, icon("check", 18), h("span", { text: msg }),
+    undo ? h("button", { type: "button", text: "בטל", onclick: () => { el.remove(); toastEl = null; undo(); } }) : null);
+  toastEl = el; document.body.appendChild(el);
+  toastT = setTimeout(() => { el.remove(); if (toastEl === el) toastEl = null; }, undo ? 6000 : 3000);
+}
+function applyTheme(){ const r = document.documentElement; if (theme === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", theme); }
+function setTheme(t){ theme = t; try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* ignore */ } applyTheme(); render(); }
 const activeClient = () => state.clients.find((c) => c.id === ui.cid) || null;
 
 /* ================= helpers ================= */
@@ -363,6 +444,23 @@ function svgEl(tag, attrs, text){
   for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
   if (text != null) e.textContent = text;
   return e;
+}
+const ICONS = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  print: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  down: '<path d="M12 3v12M7 10l5 5 5-5M4 19h16"/>',
+  up: '<path d="M12 21V9M7 14l5-5 5 5M4 5h16"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>'
+};
+function icon(n, size){
+  const sp = document.createElement("span"); sp.className = "ic"; sp.setAttribute("aria-hidden", "true");
+  sp.innerHTML = '<svg width="' + (size || 18) + '" height="' + (size || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[n] + "</svg>";
+  return sp;
 }
 const fmt0 = new Intl.NumberFormat("he-IL", { maximumFractionDigits: 0 });
 const fmt2 = new Intl.NumberFormat("he-IL", { maximumFractionDigits: 2 });
@@ -759,7 +857,7 @@ function newClientForm(){
         const now = nowIdx();
         c.members.forEach((m) => { const age = (now - bIdx(m.birth)) / 12; if (age < legalAge(m)){ m.retireMode = "custom"; m.retireAge = Math.floor(age * 12) / 12; } });
       }
-      state.clients.unshift(c); ui.cid = c.id; ui.tab = "overview"; saveUI(); commit(c); window.scrollTo(0, 0);
+      state.clients.unshift(c); ui.cid = c.id; ui.tab = "overview"; ui.report = false; saveUI(); commit(c); window.scrollTo(0, 0);
     }
   });
 }
@@ -969,8 +1067,10 @@ function paramsForm(){
   openForm({
     title: "פרמטרים כלליים (" + P.year + ")",
     intro: "ערכים חודשיים שחלים על כל התיקים. מעדכנים בתחילת כל שנת מס. כיוון שהתחזית במחירי היום, המדרגות והקצבאות מניחות הצמדה למדד.",
-    values: { year: P.year, brackets: brText, credit: P.credit, ceiling: P.ceiling, exemptNow: P.exemptNow, exempt2028: P.exempt2028, btlBase: P.btlBase, btlBase80: P.btlBase80, btlSpouse: P.btlSpouse },
+    values: { planner: P.planner, contact: P.contact, year: P.year, brackets: brText, credit: P.credit, ceiling: P.ceiling, exemptNow: P.exemptNow, exempt2028: P.exempt2028, btlBase: P.btlBase, btlBase80: P.btlBase80, btlSpouse: P.btlSpouse },
     fields: [
+      { k: "planner", t: "text", l: "שם המתכנן (לדוח ללקוח)" },
+      { k: "contact", t: "text", l: "טלפון / דוא״ל (לדוח)" },
       { k: "year", t: "num", l: "שנת הפרמטרים", min: 2020, max: 2100 },
       { t: "sec", l: "מס הכנסה" },
       { k: "brackets", t: "text", l: "מדרגות מס חודשיות (תקרה:שיעור)", full: true, len: 300, hint: "מופרדות בפסיקים; המדרגה האחרונה \"מעל:שיעור\"" },
@@ -1003,37 +1103,65 @@ function parseBrackets(s){
   }
   return out;
 }
-function copyText(text, stat){
-  const done = (ok) => { if (stat) stat.textContent = ok ? "הועתק" : "ההעתקה נחסמה. סמנו והעתיקו ידנית."; };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
-  else done(false);
+function copyText(text, okMsg){
+  const fail = () => toast("ההעתקה נחסמה. סמנו את הטקסט והעתיקו ידנית.");
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(okMsg || "הועתק"), fail);
+  else fail();
+}
+function markBackup(){ try { localStorage.setItem(BK_KEY, new Date().toISOString()); } catch (e) { /* ignore */ } }
+function restoreFrom(o, close, err){
+  if (!o || typeof o !== "object" || !Array.isArray(o.clients)){ err.textContent = "הקובץ אינו גיבוי של מערכת תכנון הפרישה."; return; }
+  const prev = lastSaved;
+  state = normalize(o); ui.cid = null; saveUI(); save(); close(); render();
+  toast("שוחזרו " + state.clients.length + " תיקים", prev ? () => { state = normalize(JSON.parse(prev)); save(); render(); toast("השחזור בוטל"); } : null);
 }
 function backupModal(){
-  const out = h("textarea", { readonly: "", "aria-label": "גיבוי הנתונים", style: "min-height:90px" });
-  out.value = JSON.stringify(state);
-  const stat = h("span", { class: "note" });
-  const inp = h("textarea", { "aria-label": "הדביקו כאן גיבוי לשחזור", placeholder: "הדביקו כאן טקסט גיבוי כדי לשחזר", style: "min-height:90px" });
+  let close = () => {};
   const err = h("div", { class: "ferr", role: "alert" });
+  const stat = h("p", { class: "note", role: "status" });
+  const fname = "life-plan-" + new Date().toISOString().slice(0, 10) + ".json";
+  const dl = h("button", { type: "button", class: "bigopt primary", onclick: () => {
+    try {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 1)], { type: "application/json" }));
+      const a = h("a", { href: url, download: fname }); document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000); markBackup();
+      stat.textContent = "הקובץ נשלח לתיקיית ההורדות. לא הופיע קובץ? בתצוגה הזו ההורדות חסומות: השתמשו ב״העתקה כטקסט״ למטה, או פתחו את המערכת מהמחשב.";
+    } catch (e) { stat.textContent = "ההורדה נחסמה. השתמשו ב״העתקה כטקסט״ למטה."; }
+  } }, icon("down", 22), h("b", { text: "שמור קובץ גיבוי" }), h("span", { text: fname + " · " + state.clients.length + " תיקים" }));
+  const fileIn = h("input", { type: "file", accept: ".json,application/json", class: "vh", "aria-label": "בחירת קובץ גיבוי" });
+  const readFile = (f) => {
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { let o; try { o = JSON.parse(String(r.result)); } catch (e) { err.textContent = "הקובץ אינו JSON תקין."; return; } restoreFrom(o, close, err); };
+    r.onerror = () => { err.textContent = "לא הצלחתי לקרוא את הקובץ."; };
+    r.readAsText(f);
+  };
+  fileIn.addEventListener("change", () => readFile(fileIn.files && fileIn.files[0]));
+  const up = h("label", { class: "bigopt drop" }, icon("up", 22), h("b", { text: "טען מקובץ" }), h("span", { text: "גררו לכאן או בחרו קובץ ‎.json" }), fileIn);
+  up.addEventListener("dragover", (e) => { e.preventDefault(); up.classList.add("over"); });
+  up.addEventListener("dragleave", () => up.classList.remove("over"));
+  up.addEventListener("drop", (e) => { e.preventDefault(); up.classList.remove("over"); readFile(e.dataTransfer.files && e.dataTransfer.files[0]); });
+  const out = h("textarea", { readonly: "", "aria-label": "גיבוי כטקסט", style: "min-height:80px" }); out.value = JSON.stringify(state);
+  const inp = h("textarea", { "aria-label": "הדבקת גיבוי לשחזור", placeholder: "הדביקו כאן טקסט גיבוי", style: "min-height:80px" });
   let resetArmed = false;
-  const content = h("div", { style: "display:flex;flex-direction:column;gap:10px" },
-    h("p", { class: "note", text: "כל התיקים נשמרים רק בדפדפן הזה. כדי לעבור למחשב אחר או לא לאבד אותם, העתיקו את הגיבוי ושמרו אותו במקום מאובטח (הוא כולל נתוני לקוחות)." }),
-    out, h("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap" }, h("button", { type: "button", text: "העתק גיבוי", onclick: () => { out.select(); copyText(out.value, stat); } }), stat),
-    h("p", { class: "note", style: "margin-top:8px", text: "שחזור מגיבוי (מחליף את כל הנתונים הקיימים):" }), inp, err);
-  modal("גיבוי ושחזור", content, [
-    { text: "שחזר מהטקסט", cls: "primary", fn: (close) => {
-      let o; try { o = JSON.parse(inp.value.trim()); } catch (e) { err.textContent = "הטקסט אינו גיבוי תקין."; return; }
-      if (!o || typeof o !== "object" || !Array.isArray(o.clients)){ err.textContent = "הטקסט אינו גיבוי של מערכת תכנון הפרישה."; return; }
-      state = normalize(o); ui.cid = null; saveUI(); close(); save(); render();
-    } },
-    { text: "סגור", fn: (close) => close() },
-    { spacer: true },
-    { text: "מחק את כל הנתונים", cls: "danger", fn: (close, btn) => {
-      if (!resetArmed){ resetArmed = true; btn.textContent = "לחצו שוב: כל התיקים יימחקו"; return; }
-      state = blank(); ui.cid = null; saveUI(); close(); save(); render();
-    } }
-  ]);
+  let last = null; try { last = localStorage.getItem(BK_KEY); } catch (e) { /* ignore */ }
+  const content = h("div", { style: "display:flex;flex-direction:column;gap:14px" },
+    h("div", { class: "opts" }, dl, up),
+    h("div", { class: "warnbox", text: "טעינה מחליפה את כל התיקים בדפדפן הזה (אפשר לבטל מיד אחריה). הקובץ כולל נתוני לקוחות: שמרו אותו במקום מאובטח." }),
+    stat, err,
+    h("details", null, h("summary", { text: "אפשרויות נוספות: העתקה כטקסט, מחיקת כל הנתונים" }),
+      h("div", { style: "display:flex;flex-direction:column;gap:8px;margin-top:10px" },
+        out, h("div", null, h("button", { type: "button", text: "העתק גיבוי", onclick: () => { out.select(); copyText(out.value, "הגיבוי הועתק"); markBackup(); } })),
+        inp, h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
+          h("button", { type: "button", text: "שחזר מהטקסט", onclick: () => { let o; try { o = JSON.parse(inp.value.trim()); } catch (e) { err.textContent = "הטקסט אינו גיבוי תקין."; return; } restoreFrom(o, close, err); } }),
+          h("button", { type: "button", class: "danger", text: "מחק את כל הנתונים", onclick: (e) => {
+            if (!resetArmed){ resetArmed = true; e.currentTarget.textContent = "לחצו שוב: כל התיקים יימחקו"; return; }
+            const prev = lastSaved; state = blank(); ui.cid = null; saveUI(); close(); save(); render();
+            toast("כל הנתונים נמחקו", prev ? () => { state = normalize(JSON.parse(prev)); save(); render(); toast("המחיקה בוטלה"); } : null);
+          } })))),
+    h("p", { class: "note", text: last ? "גיבוי אחרון: " + dateHe(last) : "עדיין לא נשמר גיבוי בדפדפן הזה." }));
+  close = modal("גיבוי ושחזור", content, [{ text: "סגור", fn: (cl) => cl() }]);
 }
-
 /* ================= sample clients ================= */
 function sampleClients(){
   const a = normClient({
@@ -1090,7 +1218,7 @@ function sampleClients(){
 function loadSamples(){
   const s = sampleClients();
   state.clients = state.clients.concat(s);
-  save(); render();
+  save(); render(); toast("נטענו שני לקוחות לדוגמה");
 }
 
 /* ================= charts ================= */
@@ -1218,6 +1346,52 @@ function capitalChart(R){
     svg.appendChild(hit);
   });
 }
+const SC_COLORS = ["var(--ink)", "var(--c4)", "var(--c2)", "var(--c3)", "var(--c1)"];
+function capPoints(R){
+  const a0 = R.rows.length ? R.rows[0].ages[0] : 0;
+  return [{ age: a0, liq: R.init.liq }].concat(R.rows.map((r) => ({ age: r.ages[0] + r.mc / 12, liq: r.liq })));
+}
+function scenChart(series){
+  return figBox("מסלול ההון הנזיל לפי תרחיש", (svg, W, H, tip, fig) => {
+    svg.replaceChildren();
+    fig.querySelectorAll(".elab").forEach((x) => x.remove());
+    if (!series.length) return;
+    const lab = W >= 700, ml = W < 520 ? 44 : 54, mr = lab ? 200 : 10, mt = 14, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
+    let a0 = Infinity, a1 = -Infinity, mx = 1;
+    series.forEach((sr) => sr.pts.forEach((p) => { a0 = Math.min(a0, p.age); a1 = Math.max(a1, p.age); mx = Math.max(mx, p.liq); }));
+    const step = nice(mx / 4), top = Math.ceil(mx * 1.04 / step) * step;
+    const y = (v) => mt + ph * (1 - Math.max(0, v) / top), span = a1 - a0 || 1, x = (a) => ml + pw * (a - a0) / span;
+    yAxis(svg, top, step, y, ml, W, mr);
+    for (let a = Math.ceil(a0 / 5) * 5; a <= a1; a += (pw / span * 5 < 30 ? 10 : 5)) svg.appendChild(svgEl("text", { x: x(a), y: H - 8, "text-anchor": "middle", class: "ax" }, String(a)));
+    series.slice().reverse().forEach((sr) => {
+      const path = svgEl("path", { d: "M" + sr.pts.map((p) => x(p.age).toFixed(1) + " " + y(p.liq).toFixed(1)).join(" L"), fill: "none", "stroke-width": sr.base ? 3 : 2.5, "stroke-linejoin": "round", "stroke-dasharray": sr.dash ? "7 4" : null });
+      path.style.stroke = sr.color; svg.appendChild(path);
+      if (sr.depAge != null){ const d = svgEl("circle", { cx: x(sr.depAge), cy: y(0), r: 5, class: "dot" }); d.style.fill = sr.color; svg.appendChild(d); }
+    });
+    if (lab){
+      const ends = series.map((sr) => ({ sr, y: y(sr.pts[sr.pts.length - 1].liq) })).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 17) ends[i].y = ends[i - 1].y + 17;
+      ends.forEach((e) => {
+        const nm = e.sr.name.length > 24 ? e.sr.name.slice(0, 23) + "…" : e.sr.name;
+        const lb = h("div", { class: "elab", style: "left:" + (W - mr + 8) + "px;top:" + (e.y - 10) + "px;color:" + e.sr.color }, h("span", { text: nm }), " ", h("span", { class: "num", text: moneyS(e.sr.end) }));
+        fig.appendChild(lb);
+      });
+    }
+    const xh = svgEl("line", { y1: mt, y2: mt + ph, class: "xh", visibility: "hidden" }); svg.appendChild(xh);
+    const hit = svgEl("rect", { x: ml, y: mt, width: pw, height: ph, fill: "transparent" });
+    const move = (e) => {
+      const r = svg.getBoundingClientRect(), px = clamp(e.clientX - r.left, ml, ml + pw), py = e.clientY - r.top;
+      const age = a0 + (px - ml) / pw * span;
+      const near = (pts) => pts.reduce((b, p) => (Math.abs(p.age - age) < Math.abs(b.age - age) ? p : b), pts[0]);
+      const p0 = near(series[0].pts), xx = x(p0.age);
+      xh.setAttribute("x1", xx); xh.setAttribute("x2", xx); xh.setAttribute("visibility", "visible");
+      showTip(tip, fig, xx, py, { title: "הון נזיל בגיל " + Math.round(p0.age), rows: series.map((sr) => { const p = near(sr.pts); return [sr.name, money(p.liq)]; }) });
+    };
+    hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
+    hit.addEventListener("pointerleave", () => { xh.setAttribute("visibility", "hidden"); tip.hidden = true; });
+    svg.appendChild(hit);
+  });
+}
 function legend(items){
   return h("div", { class: "lg" }, items.map((it) => {
     const sw = h("span", { class: "sw" + (it[2] ? " " + it[2] : "") }); if (!it[2]) sw.style.background = it[1];
@@ -1228,25 +1402,33 @@ function legend(items){
 /* ================= checks ================= */
 function checks(c, R){
   const out = [];
-  if (R.depAge != null && hasData(c)) out.push(["bad", "ההון הנזיל אוזל בגיל " + ageText(R.depAge) + ". גירעון מצטבר שאינו ממומן עד גיל " + R.horizon + ": " + money(R.short) + " (במחירי היום)."]);
-  if (!c.products.length && !c.incomes.some((i) => i.kind !== "btl")) out.push(["info", "עדיין לא הוזנו חסכונות פנסיוניים או קצבאות קיימות. מתחילים בלשונית ״חיסכון פנסיוני״ עם נתוני המסלקה הפנסיונית."]);
-  if (!c.spend.target) out.push(["warn", "לא הוגדר יעד הוצאות חודשי בפרישה, ולכן אין חישוב פער. מגדירים בלשונית ״הוצאות״."]);
-  R.mem.forEach((x) => { if (!c.incomes.some((i) => i.kind === "btl" && i.owner === x.m.id)) out.push(["warn", "לא הוזנה קצבת אזרח ותיק מביטוח לאומי עבור " + memName(x) + "."]); });
+  if (R.depAge != null && hasData(c)) out.push(["bad", "ההון הנזיל אוזל בגיל " + ageText(R.depAge) + ". גירעון מצטבר שאינו ממומן עד גיל " + R.horizon + ": " + money(R.short) + " (במחירי היום).", "scen", "לתרחישים"]);
+  if (!c.products.length && !c.incomes.some((i) => i.kind !== "btl")) out.push(["info", "עדיין לא הוזנו חסכונות פנסיוניים או קצבאות קיימות. מתחילים עם נתוני המסלקה הפנסיונית.", "pension", "הוסף"]);
+  if (!c.spend.target) out.push(["warn", "לא הוגדר יעד הוצאות חודשי בפרישה, ולכן אין חישוב פער.", "spend", "הגדר"]);
+  R.mem.forEach((x) => { if (!c.incomes.some((i) => i.kind === "btl" && i.owner === x.m.id)) out.push(["warn", "לא הוזנה קצבת אזרח ותיק מביטוח לאומי עבור " + memName(x) + ".", "income", "הוסף"]); });
   c.products.forEach((p) => {
     const x = R.mem.find((m) => m.m.id === p.owner) || R.mem[0];
     const age = p.payoutAge != null ? p.payoutAge : x.ret;
-    if (payoutOf(p) !== "lump" && age < 60) out.push(["warn", "הקצבה מ" + (p.product || "מוצר") + " של " + memName(x) + " מתוכננת לפני גיל 60. בדרך כלל אי אפשר למשוך קצבה לפני גיל 60."]);
+    if (payoutOf(p) !== "lump" && age < 60) out.push(["warn", "הקצבה מ" + (p.product || "מוצר") + " של " + memName(x) + " מתוכננת לפני גיל 60. בדרך כלל אי אפשר למשוך קצבה לפני גיל 60.", "pension", "בדוק"]);
   });
   c.incomes.filter((i) => i.kind === "work").forEach((w) => {
     const x = R.mem.find((m) => m.m.id === w.owner) || R.mem[0];
     const b = c.incomes.find((i) => i.kind === "btl" && i.owner === x.m.id);
     if (!b) return;
     const from = b.from != null ? b.from : x.legal;
-    if ((w.from || 0) < 70 && (w.to == null || w.to > from)) out.push(["info", memName(x) + " מתכנן/ת הכנסה מעבודה בין גיל הפרישה ל-70. בגילים אלה קצבת האזרח הוותיק כפופה למבחן הכנסות ועשויה לקטון; התחזית לא מקטינה אותה."]);
+    if ((w.from || 0) < 70 && (w.to == null || w.to > from)) out.push(["info", memName(x) + " מתכנן/ת הכנסה מעבודה בין גיל הפרישה ל-70. בגילים אלה קצבת האזרח הוותיק כפופה למבחן הכנסות ועשויה לקטון; התחזית לא מקטינה אותה.", "income", "להכנסות"]);
   });
-  if (R.mem.length > 1 && R.mem[1].retIdx > R.drawIdx) out.push(["info", memName(R.mem[1]) + " פורש/ת אחרי " + memName(R.mem[0]) + ". שלב הפרישה של משק הבית מתחיל בפרישת " + memName(R.mem[0]) + ", לכן הכנסה מעבודה של " + memName(R.mem[1]) + " עד פרישתו/ה כדאי להזין בלשונית ההכנסות."]);
-  if (R.annuity > 0 && R.mem.some((x) => x.m.exemptAlloc === 100)) out.push(["info", "הפטור על קצבה מזכה חושב בהנחה שכולו מוקצה לקצבה (ללא קיזוז מענקי פרישה פטורים בנוסחת השילוב). משנים בפרופיל לכל אחד מבני הזוג."]);
+  if (R.mem.length > 1 && R.mem[1].retIdx > R.drawIdx) out.push(["info", memName(R.mem[1]) + " פורש/ת אחרי " + memName(R.mem[0]) + ". שלב הפרישה של משק הבית מתחיל בפרישת " + memName(R.mem[0]) + ", לכן הכנסה מעבודה של " + memName(R.mem[1]) + " עד פרישתו/ה כדאי להזין בלשונית ההכנסות.", "income", "להכנסות"]);
+  if (R.annuity > 0 && R.mem.some((x) => x.m.exemptAlloc === 100)) out.push(["info", "הפטור על קצבה מזכה חושב בהנחה שכולו מוקצה לקצבה (ללא קיזוז מענקי פרישה פטורים בנוסחת השילוב).", "profile", "לפרופיל"]);
   if (!out.length) out.push(["good", "אין הערות. כל המקורות הבסיסיים הוזנו והתוכנית מחזיקה עד סוף טווח התכנון."]);
+  return out;
+}
+/* Core data a file needs before its forecast means anything: [label, tab]. */
+function needs(c){
+  const out = [];
+  if (!c.spend.target) out.push(["יעד הוצאות", "spend"]);
+  if (c.members.some((m) => !c.incomes.some((i) => i.kind === "btl" && i.owner === m.id))) out.push(["ביטוח לאומי", "income"]);
+  if (!c.products.length && !c.incomes.some((i) => i.kind === "budget" || i.kind === "annuity")) out.push(["חיסכון פנסיוני", "pension"]);
   return out;
 }
 const LVL = { bad: ["דורש טיפול", "bad"], warn: ["חסר", "warn"], info: ["לתשומת לב", ""], good: ["תקין", "good"] };
@@ -1273,19 +1455,24 @@ function verdictOf(R, c){
 }
 
 function renderHeader(c){
-  const tools = h("div", { class: "tools" },
-    h("div", { class: "privbar", role: "group", "aria-label": "הצגת סכומים" },
-      h("button", { type: "button", "aria-pressed": String(!priv), text: "סכומים גלויים", onclick: () => setPriv(false) }),
-      h("button", { type: "button", "aria-pressed": String(priv), text: "הסתר סכומים", onclick: () => setPriv(true) })),
+  const tb = (t, ic, label) => h("button", { type: "button", class: "iconbtn", "aria-label": label, title: label, "aria-pressed": String(theme === t), onclick: () => setTheme(t) }, icon(ic));
+  const tools = h("div", { class: "tools noprint" },
+    h("div", { class: "privbar", role: "group", "aria-label": "ערכת צבעים" }, tb("light", "sun", "מצב בהיר"), tb("dark", "moon", "מצב כהה"), tb("system", "auto", "לפי הגדרות המכשיר")),
+    h("button", { type: "button", class: "iconbtn", "aria-label": priv ? "הצג סכומים" : "הסתר סכומים", title: priv ? "הצג סכומים" : "הסתר סכומים", "aria-pressed": String(priv), onclick: () => setPriv(!priv) }, icon(priv ? "eyeoff" : "eye")),
     h("button", { type: "button", text: "פרמטרים " + state.params.year, onclick: paramsForm }),
-    h("button", { type: "button", text: "גיבוי ושחזור", onclick: backupModal }));
-  if (!c) return h("header", { class: "top" },
-    h("div", null, h("h1", { text: "תכנון פרישה" }), h("div", { class: "sub", text: "תיקי לקוחות, תחזית הכנסות והוצאות עד סוף טווח התכנון. הנתונים נשמרים בדפדפן הזה בלבד." })), tools);
+    h("button", { type: "button", text: "גיבוי", onclick: backupModal }),
+    c ? h("button", { type: "button", class: "primary withic", onclick: () => { ui.report = true; render(); window.scrollTo(0, 0); } }, icon("print", 17), "הפק דוח ללקוח")
+      : h("button", { type: "button", class: "primary", text: "+ לקוח חדש", onclick: newClientForm }));
+  if (!c){
+    const nNeed = state.clients.filter((x) => needs(x).length).length;
+    return h("header", { class: "top" },
+      h("div", null, h("h1", { text: "תכנון פרישה" }), h("div", { class: "sub", text: state.clients.length ? state.clients.length + " תיקים" + (nNeed ? " · " + nNeed + " צריכים השלמה" : "") + ". הנתונים נשמרים בדפדפן הזה בלבד." : "תיקי לקוחות, תחזית הכנסות והוצאות עד סוף טווח התכנון. הנתונים נשמרים בדפדפן הזה בלבד." })), tools);
+  }
   const mem = memInfo(c), now = nowIdx();
   const who = mem.map((x) => memName(x) + ", " + Math.floor(ageAt(x, now))).join(" · ");
   return h("header", { class: "top" },
     h("div", null,
-      h("button", { type: "button", class: "ghost back", text: "→ כל הלקוחות", onclick: () => { ui.cid = null; saveUI(); render(); window.scrollTo(0, 0); } }),
+      h("button", { type: "button", class: "ghost back", text: "→ כל הלקוחות", onclick: () => { ui.cid = null; ui.report = false; saveUI(); render(); window.scrollTo(0, 0); } }),
       h("h1", { text: c.name }),
       h("div", { class: "sub" }, h("span", { class: "pill", text: TYPES[c.type] }), " ", who, c.updated ? " · עודכן " + dateHe(c.updated) : "")),
     tools);
@@ -1301,7 +1488,7 @@ function renderHome(){
       ["ביטוח לאומי ומס", "קצבת אזרח ותיק, מדרגות מס " + state.params.year + ", פטור בקיבוע זכויות"],
       ["הוצאות לפי שלבי חיים", "יעד חודשי, שלבים לפי גיל, הוצאות קבועות ואירועים"],
       ["הון ונכסים", "תיקים, פיקדונות, נדל״ן ומכירה מתוכננת"],
-      ["תרחישים ותחזית שנתית", "השוואת גיל פרישה, תשואה והוצאות; טבלה שנה אחר שנה"]
+      ["תרחישים, תחזית ודוח", "השוואת תרחישים בגרף, טבלה שנה אחר שנה, דוח ללקוח"]
     ];
     kids.push(h("div", { class: "panel welcome" },
       h("h2", { text: "מערכת תכנון פרישה" }),
@@ -1314,41 +1501,92 @@ function renderHome(){
     return kids;
   }
   const q = ui.q.trim();
-  const list = state.clients.filter((c) => (ui.filter === "all" || c.type === ui.filter) && (!q || c.name.indexOf(q) >= 0 || c.members.some((m) => m.name.indexOf(q) >= 0)));
+  const nNeed = state.clients.filter((c) => needs(c).length).length;
+  const list = state.clients.filter((c) => (ui.filter === "all" || (ui.filter === "need" ? needs(c).length > 0 : c.type === ui.filter)) && (!q || c.name.indexOf(q) >= 0 || c.members.some((m) => m.name.indexOf(q) >= 0)));
   const chip = (v, t) => h("button", { type: "button", "aria-pressed": String(ui.filter === v), text: t, onclick: () => { ui.filter = v; saveUI(); render(); } });
   const search = h("input", { type: "text", class: "search", placeholder: "חיפוש לפי שם", "aria-label": "חיפוש לקוח", "data-fk": "search", value: ui.q });
   search.addEventListener("input", () => { ui.q = search.value; render(); });
   kids.push(h("section", null,
     h("div", { class: "bar" },
-      h("div", { class: "chips", role: "group", "aria-label": "סינון לפי סוג לקוח" }, chip("all", "כל הלקוחות (" + state.clients.length + ")"), Object.keys(TYPES).map((k) => chip(k, TYPES[k]))),
-      h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" }, search, h("button", { type: "button", class: "primary", text: "+ לקוח חדש", onclick: newClientForm }))),
+      h("div", { class: "chips", role: "group", "aria-label": "סינון תיקים" }, chip("all", "הכול (" + state.clients.length + ")"), nNeed ? chip("need", "צריכים השלמה (" + nNeed + ")") : null, Object.keys(TYPES).map((k) => chip(k, TYPES[k]))),
+      search),
     list.length ? h("div", { class: "cards" }, list.map(clientCard)) : emptyBox("אין לקוחות שמתאימים לסינון.", null)));
   if (!state.clients.some((c) => c.sample)) kids.push(h("p", { class: "note" }, "רוצים לראות איך זה נראה מלא? ", h("button", { type: "button", class: "ghost", text: "טענו שני לקוחות לדוגמה", onclick: loadSamples })));
   return kids;
 }
 function clientCard(c){
-  const R = simulate(c), now = nowIdx(), v = verdictOf(R, c);
+  const R = simulate(c), now = nowIdx(), v = verdictOf(R, c), nd = needs(c);
   const yrs = (R.drawIdx - now) / 12;
-  return h("button", { type: "button", class: "card", onclick: () => { ui.cid = c.id; ui.tab = "overview"; saveUI(); render(); window.scrollTo(0, 0); } },
+  const open = (tab) => { ui.cid = c.id; ui.tab = tab || "overview"; ui.report = false; saveUI(); render(); window.scrollTo(0, 0); };
+  return h("button", { type: "button", class: "card" + (nd.length ? " need" : v.cls === "bad" ? " bad" : ""), onclick: () => open(nd.length ? nd[0][1] : "overview") },
     h("div", { class: "head" }, h("div", null, h("div", { class: "name", text: c.name }), h("div", { class: "sub2", text: R.mem.map((x) => memName(x) + ", " + Math.floor(ageAt(x, now))).join(" · ") })),
       h("span", { class: "pill", text: TYPES[c.type] })),
-    h("div", { class: "kv" }, h("span", { text: "פרישה" }), h("b", { text: yrs > 0 ? "בעוד " + fmt0.format(Math.ceil(yrs)) + " שנים, בגיל " + ageText(R.pri.ret) : "בפרישה" })),
-    h("div", { class: "kv" }, h("span", { text: "הכנסה נטו / יעד בשנה הראשונה" }), h("b", { class: "num", text: R.fy ? moneyS(R.fy.net) + " / " + moneyS(R.fy.spend) : "—" })),
+    nd.length ? h("div", { class: "needbox" }, h("b", { text: nd.length === 1 ? "חסר נתון ליבה" : "חסרים " + nd.length + " נתוני ליבה" }), h("span", { text: nd.map((x) => x[0]).join(" · ") })) : [
+      h("div", { class: "kv" }, h("span", { text: "פרישה" }), h("b", { text: yrs > 0 ? "בעוד " + fmt0.format(Math.ceil(yrs)) + " שנים, בגיל " + ageText(R.pri.ret) : "בפרישה" })),
+      h("div", { class: "kv" }, h("span", { text: "הכנסה נטו / יעד בשנה הראשונה" }), h("b", { class: "num", text: R.fy ? moneyS(R.fy.net) + " / " + moneyS(R.fy.spend) : "—" }))],
     h("div", { style: "display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:4px" },
-      h("span", { class: "pill " + v.cls, text: v.text }), c.sample ? h("span", { class: "note", text: "דוגמה" }) : h("span", { class: "note", text: dateHe(c.updated) })));
+      nd.length ? h("span", { style: "color:var(--warn);font-weight:600;font-size:13px", text: "השלם את התיק ←" }) : h("span", { class: "pill " + v.cls, text: v.text }),
+      c.sample ? h("span", { class: "note", text: "דוגמה" }) : h("span", { class: "note", text: dateHe(c.updated) })));
 }
-
 function renderClient(c){
   const kids = [];
-  if (c.sample) kids.push(h("div", { class: "banner info", role: "status" }, h("span", { text: "תיק לדוגמה עם נתונים בדויים. אפשר לשחק איתו חופשי ולמחוק אותו מלשונית ״פרופיל והנחות״." })));
-  const tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "חלקי התיק" }, TABS.map((t) => h("button", { type: "button", role: "tab", "aria-selected": String(ui.tab === t[0]), text: t[1], onclick: () => { ui.tab = t[0]; saveUI(); render(); } })));
-  kids.push(tabs);
+  if (c.sample) kids.push(h("div", { class: "banner info noprint", role: "status" }, h("span", { text: "תיק לדוגמה עם נתונים בדויים. אפשר לשחק איתו חופשי ולמחוק אותו מלשונית ״פרופיל והנחות״." })));
   const R = simulate(c);
+  if (ui.report){ kids.push(viewReport(c, R)); return kids; }
+  const nd = needs(c).map((x) => x[1]);
+  const tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "חלקי התיק" }, TABS.map((t) => h("button", { type: "button", role: "tab", "aria-selected": String(ui.tab === t[0]), onclick: () => { ui.tab = t[0]; saveUI(); render(); } },
+    t[1], nd.indexOf(t[0]) >= 0 ? h("span", { class: "dot", role: "img", "aria-label": "חסרים נתונים" }) : null)));
+  kids.push(tabs);
   const views = { overview: viewOverview, profile: viewProfile, pension: viewPension, income: viewIncome, spend: viewSpend, assets: viewAssets, scen: viewScen, table: viewTable };
   kids.push(views[ui.tab] ? views[ui.tab](c, R) : viewOverview(c, R));
   return kids;
 }
-
+function viewReport(c, R){
+  const P = state.params, fy = R.fy, sus = sustainable(c), v = verdictOf(R, c), now = nowIdx();
+  const stat = h("span", { class: "note", role: "status" });
+  const bar = h("div", { class: "bar noprint" },
+    h("button", { type: "button", class: "ghost", text: "→ חזרה לתיק", onclick: () => { ui.report = false; render(); } }),
+    h("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap" }, stat,
+      h("button", { type: "button", class: "primary withic", onclick: () => {
+        try { window.print(); } catch (e) { /* ignore */ }
+        stat.textContent = "בחלון ההדפסה בוחרים ״שמירה כ-PDF״. לא נפתח חלון? בתצוגה הזו ההדפסה חסומה: פתחו את המערכת מהמחשב והדפיסו משם.";
+      } }, icon("print", 17), "הדפס / שמור PDF")));
+  const ok = v.cls === "good";
+  const lead = h("div", { class: "lead" },
+    h("span", { class: "ok", style: "background:" + (ok ? "var(--good)" : v.cls === "bad" ? "var(--bad)" : "var(--warn)") }, icon(ok ? "check" : "alert", 18)),
+    h("p", { style: "margin:0" }, h("b", { text: v.text + ". " }),
+      fy ? "בשנה הראשונה לפרישה ההכנסה נטו (" + money(fy.net) + ") " + (fy.gap > 0 ? "מכסה " + Math.round(fy.net / fy.spend * 100) + "% מיעד ההוצאות (" + money(fy.spend) + "), והפער נמשך מההון הנזיל." : "מכסה את יעד ההוצאות (" + money(fy.spend) + ").") + " ההוצאה החודשית שהתוכנית יכולה לשאת עד גיל " + R.horizon + ": " + money(sus) + "." : ""));
+  const annAll = R.annuity + sumBy(c.incomes.filter((i) => i.kind === "budget" || i.kind === "annuity"), (i) => i.amount);
+  const fig = (l, v2, m) => h("div", null, h("div", { class: "l", text: l }), h("div", { class: "v num", text: v2 }), m ? h("div", { class: "l", text: m }) : null);
+  const figs = h("div", { class: "figs" },
+    fig("גיל פרישה", R.mem.map((x) => ageText(x.ret)).join(" / "), R.mem.map((x) => memName(x) + " " + idxYM(x.retIdx)).join(" · ")),
+    c.products.length ? fig("צבירה פנסיונית במימוש", moneyS(R.capPension), c.products.length + " מוצרים") : fig("הון נזיל היום", moneyS(R.init.liq), ""),
+    fig("קצבאות ברוטו לחודש", money(annAll), fy && fy.btl ? "ועוד ביטוח לאומי " + money(fy.btl) : ""),
+    c.currentNet > 0 && fy ? fig("שיעור תחלופה", pct(fy.net / c.currentNet * 100, 0), "נטו בפרישה מול היום") : fig("הון נזיל בפרישה", moneyS(R.liqAtDraw != null ? R.liqAtDraw : R.init.liq), ""));
+  const cols = [{ name: "התוכנית הנוכחית", s: null }].concat(c.scenarios.map((s) => ({ name: s.name, s })));
+  const sc = cols.map((col) => { const ov = scenOv(col.s); const r = col.s ? simulate(c, ov) : R; return { col, r, sus: col.s ? sustainable(c, ov) : sus }; });
+  const table = h("div", { class: "tblwrap" }, h("table", null,
+    h("caption", { style: "text-align:right;font-weight:600;font-size:15px;margin-bottom:6px", text: c.scenarios.length ? "מה קורה אם…" : "התוכנית במספרים" }),
+    h("thead", null, h("tr", null, th("תרחיש"), th("נטו בשנה הראשונה", 1), th("פער חודשי", 1), th("ההון מחזיק", 1), th("הוצאה ברת-קיימא", 1))),
+    h("tbody", null, sc.map((x, i) => h("tr", { class: i === 0 ? "mark" : null }, h("td", { text: x.col.name, style: i === 0 ? "font-weight:600" : null }),
+      td(x.r.fy ? money(x.r.fy.net) : "—", "n num"), td(x.r.fy ? signed(-x.r.fy.gap) : "—", "n num " + (x.r.fy ? (x.r.fy.gap > 0 ? "neg" : "pos") : "")),
+      td(x.r.depAge != null ? "עד " + ageText(x.r.depAge) : "עד " + x.r.horizon + "+", "n"), td(money(x.sus), "n num"))))));
+  const notes = checks(c, R).filter((x) => x[0] !== "good");
+  const hasDraw = R.rows.some((r) => r.dm > 0);
+  return h("div", { style: "display:flex;flex-direction:column;gap:14px" }, bar,
+    h("article", { class: "report" },
+      h("div", { class: "band" },
+        h("div", null, h("div", { style: "font-size:14px;opacity:.85", text: "תכנון פרישה · סיכום ללקוח" }), h("h1", { text: c.name }),
+          h("div", { style: "font-size:14px;margin-top:6px;opacity:.9", text: R.mem.map((x) => memName(x) + " (" + Math.floor(ageAt(x, now)) + ")").join(" ו") + " · נכון ל-" + new Date().toLocaleDateString("he-IL") })),
+        P.planner || P.contact ? h("div", { style: "font-size:13px;opacity:.9;line-height:1.6" }, h("div", { text: P.planner }), h("div", { text: "מתכנן פיננסי" }), h("div", { text: P.contact })) : null),
+      h("div", { class: "body" }, lead, figs,
+        hasDraw ? h("figure", { style: "margin:0" }, h("figcaption", { style: "font-weight:600;font-size:15px", text: "ממה ימומנו ההוצאות בכל גיל (ממוצע חודשי)" }), incomeChart(R),
+          legend(INC_SERIES.filter((s2, j) => R.rows.some((r) => [r.annNet, r.btl, r.othNet, r.draw][j] > 0.5)).map((s2) => [s2[0], s2[1]]).concat([["יעד הוצאות", "", "line"]]))) : null,
+        table,
+        notes.length ? h("div", null, h("h2", { style: "font-size:15px;margin-bottom:6px", text: "נקודות לבדיקה בפגישה" }), h("ul", { style: "margin:0;padding-inline-start:20px;font-size:13.5px;display:flex;flex-direction:column;gap:3px" }, notes.map((x) => h("li", { text: x[1] })))) : null),
+      h("div", { class: "foot" }, h("span", { text: "כל הסכומים במחירי היום. פרמטרי מס וביטוח לאומי לשנת " + P.year + "; לא כולל מס רווחי הון. התחזית מבוססת על הנחות ואינה התחייבות לתשואה." }))),
+    !P.planner ? h("p", { class: "note noprint", text: "שם המתכנן ופרטי הקשר בראש הדוח נקבעים במסך ״פרמטרים״." }) : null);
+}
 function viewOverview(c, R){
   const wrap = h("div", { style: "display:flex;flex-direction:column;gap:22px" });
   const sus = sustainable(c);
@@ -1398,7 +1636,8 @@ function viewOverview(c, R){
 
   const ck = checks(c, R);
   wrap.appendChild(h("section", null, h("h2", { text: "בדיקות ונקודות לתשומת לב" }),
-    h("div", { class: "panel" }, h("ul", { class: "checks" }, ck.map((x) => h("li", null, h("span", { class: "pill " + LVL[x[0]][1], text: LVL[x[0]][0] }), h("span", { text: x[1] })))))));
+    h("div", { class: "panel" }, h("ul", { class: "checks" }, ck.map((x) => h("li", null, h("span", { class: "pill " + LVL[x[0]][1], text: LVL[x[0]][0] }), h("span", { text: x[1] }),
+      x[2] ? h("button", { type: "button", class: "ghost act", text: x[3], onclick: () => { ui.tab = x[2]; saveUI(); render(); window.scrollTo(0, 0); } }) : h("span")))))));
   return wrap;
 }
 
@@ -1598,7 +1837,7 @@ function viewAssets(c, R){
 }
 
 function viewScen(c, R){
-  const wrap = h("section", null, sectionHead("תרחישים", c.scenarios.length < 8 ? "תרחיש חדש" : null, () => scenForm(c)));
+  const wrap = h("section", null);
   const pri = R.pri;
   const presets = [
     ["פרישה מוקדמת ב-3 שנים", { retP: Math.round((pri.ret - 3) * 12) / 12 }],
@@ -1606,10 +1845,33 @@ function viewScen(c, R){
     ["תשואה נמוכה ב-1%", { retDelta: -1 }],
     ["הוצאות גבוהות ב-10%", { spendPct: 10 }]
   ].filter((p) => !c.scenarios.some((s) => s.name === p[0]));
+  const cols = [{ id: "base", name: "בסיס", s: null }].concat(c.scenarios.map((s) => ({ id: s.id, name: s.name, s })));
+  const res = cols.map((col, i) => { const ov = scenOv(col.s); const r = col.s ? simulate(c, ov) : R; return { col, r, sus: sustainable(c, ov), ov, color: SC_COLORS[i % SC_COLORS.length], dash: i >= SC_COLORS.length }; });
+  /* headline: the scenario that moves the outcome most */
+  let head = c.scenarios.length ? "כל התרחישים מחזיקים עד סוף טווח התכנון" : "הוסיפו תרחיש כדי להשוות מול התוכנית";
+  const others = res.slice(1);
+  const dep = others.filter((x) => x.r.depAge != null && R.depAge == null).sort((a, b) => a.r.depAge - b.r.depAge)[0];
+  if (R.depAge != null) head = "בתוכנית הבסיס ההון הנזיל אוזל בגיל " + ageText(R.depAge);
+  else if (dep) head = dep.col.name + ": ההון הנזיל אוזל בגיל " + ageText(dep.r.depAge);
+  else if (others.length){
+    const big = others.slice().sort((a, b) => Math.abs(b.r.endLiq - R.endLiq) - Math.abs(a.r.endLiq - R.endLiq))[0];
+    const d = big.r.endLiq - R.endLiq;
+    if (Math.abs(d) >= 1000) head = big.col.name + (d < 0 ? " מוריד" : " מעלה") + " את ההון הנזיל בסוף התקופה ב-" + moneyS(Math.abs(d));
+  }
+  wrap.appendChild(h("div", { class: "shead" }, h("h2", { text: head }), c.scenarios.length < 8 ? h("button", { type: "button", class: "ghost", text: "+ תרחיש חדש", onclick: () => scenForm(c) }) : null));
   if (presets.length && c.scenarios.length < 8) wrap.appendChild(h("div", { class: "chips" }, h("span", { class: "note", style: "align-self:center", text: "הוספה מהירה:" }),
-    presets.map((p) => h("button", { type: "button", text: "+ " + p[0], onclick: () => { c.scenarios.push(Object.assign({ id: uid(), name: p[0], retP: null, retS: null, retDelta: 0, spendPct: 0, extraSave: 0, horizon: null }, p[1])); commit(c); } }))));
-  const cols = [{ name: "בסיס", s: null }].concat(c.scenarios.map((s) => ({ name: s.name, s })));
-  const res = cols.map((col) => { const ov = scenOv(col.s); const r = col.s ? simulate(c, ov) : R; return { r, sus: sustainable(c, ov), ov }; });
+    presets.map((p) => h("button", { type: "button", text: "+ " + p[0], onclick: () => { c.scenarios.push(Object.assign({ id: uid(), name: p[0], retP: null, retS: null, retDelta: 0, spendPct: 0, extraSave: 0, horizon: null }, p[1])); commit(c, "התרחיש נוסף"); } }))));
+  if (c.scenarios.length){
+    const shown = res.filter((x) => !ui.hide[x.col.id]);
+    const chips = h("div", { class: "chips", role: "group", "aria-label": "תרחישים בגרף" }, res.map((x) => {
+      const sw = h("span", { style: "display:inline-block;width:16px;height:0;border-top:3px " + (x.dash ? "dashed " : "solid ") + x.color + ";margin-inline-end:6px;vertical-align:middle" });
+      return h("button", { type: "button", "aria-pressed": String(!ui.hide[x.col.id]), style: ui.hide[x.col.id] ? "opacity:.55" : null, onclick: () => { ui.hide[x.col.id] = !ui.hide[x.col.id]; render(); } }, sw, x.col.name);
+    }));
+    wrap.appendChild(chips);
+    wrap.appendChild(h("div", { class: "panel" },
+      h("p", { class: "note", text: "הון נזיל בסוף כל שנה, במחירי היום, לפי גיל " + memName(pri) + ". נקודה על ציר האפס: הגיל שבו ההון אוזל." }),
+      shown.length ? scenChart(shown.map((x) => ({ name: x.col.name, color: x.color, dash: x.dash, base: !x.col.s, pts: capPoints(x.r), end: x.r.endLiq, depAge: x.r.depAge }))) : emptyBox("כל התרחישים מוסתרים. לחצו על תרחיש כדי להציג אותו.", null)));
+  }
   const rowsDef = [
     ["גיל פרישה: " + memName(pri), (x) => ageText(x.r.pri.ret)],
     ["שינוי תשואה", (x) => (x.ov.retDelta ? (x.ov.retDelta > 0 ? "+" : "") + pct(x.ov.retDelta) : "—")],
@@ -1622,19 +1884,18 @@ function viewScen(c, R){
     ["הון נזיל בתחילת הפרישה", (x) => money(x.r.liqAtDraw)],
     ["ההון הנזיל מחזיק", (x) => (x.r.depAge != null ? "עד גיל " + ageText(x.r.depAge) : "עד גיל " + x.r.horizon + "+"), (x) => (x.r.depAge != null ? "neg" : "pos")],
     ["הוצאה חודשית ברת-קיימא", (x) => money(x.sus)],
+    ["הון נזיל בסוף התקופה", (x) => money(x.r.endLiq)],
     ["סך הון בסוף התקופה", (x) => money(x.r.endTotal)]
   ];
-  const head = h("tr", null, h("th", { text: "" }), cols.map((col, i) => h("th", { class: "n" }, h("div", { text: col.name }), col.s ? editBtn(() => scenForm(c, col.s)) : h("span", { class: "note", text: "התיק כפי שהוזן" }))));
+  const headRow = h("tr", null, h("th", { text: "" }), res.map((x) => h("th", { class: "n" }, h("div", { text: x.col.name }), x.col.s ? editBtn(() => scenForm(c, x.col.s)) : h("span", { class: "note", text: "התיק כפי שהוזן" }))));
   const body = h("tbody", null, rowsDef.map((rd) => h("tr", null, h("td", { text: rd[0] }), res.map((x) => td(rd[1](x), "n num " + (rd[2] ? rd[2](x) : ""))))));
-  wrap.appendChild(h("div", { class: "panel" }, h("div", { class: "tblwrap" }, h("table", null, h("thead", null, head), body))));
+  wrap.appendChild(h("div", { class: "panel" }, h("div", { class: "tblwrap" }, h("table", null, h("thead", null, headRow), body))));
   wrap.appendChild(h("p", { class: "note", text: "כל תרחיש מריץ את אותה תחזית עם השינויים שלו. שינוי תשואה חל על כל האפיקים הפיננסיים; הוצאה ברת-קיימא היא היעד החודשי הגבוה ביותר שבו ההון הנזיל לא נגמר עד סוף טווח התכנון." }));
   return wrap;
 }
-
 function viewTable(c, R){
   const wrap = h("section", null);
   const monthly = ui.tmode !== "y";
-  const stat = h("span", { class: "note" });
   const cols = [
     ["שנה", (r) => String(r.year), 0],
     ["גיל", (r) => r.ages.map((a) => Math.floor(a)).join(" / "), 0],
@@ -1644,21 +1905,24 @@ function viewTable(c, R){
     ["הון נזיל", (r) => r.liq, 3], ["חיסכון פנסיוני", (r) => r.pen, 3], ["נדל״ן ונכסים", (r) => r.prop, 3], ["סך הון", (r) => r.total, 3]
   ];
   const val = (col, r) => { const v = col[1](r); if (col[2] === 1 || col[2] === 2) return monthly ? v / r.mc : v; return v; };
-  const tsv = () => [cols.map((x) => x[0]).join("\t")].concat(R.rows.map((r) => cols.map((col) => { const v = val(col, r); return typeof v === "number" ? Math.round(v) : v; }).join("\t"))).join("\n");
-  wrap.appendChild(h("div", { class: "shead" }, h("h2", { text: "תחזית שנה אחר שנה" }),
-    h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
-      h("div", { class: "seg", role: "group", "aria-label": "תצוגת תזרים" },
-        h("button", { type: "button", "aria-pressed": String(monthly), text: "ממוצע חודשי", onclick: () => { ui.tmode = "m"; saveUI(); render(); } }),
-        h("button", { type: "button", "aria-pressed": String(!monthly), text: "סכום שנתי", onclick: () => { ui.tmode = "y"; saveUI(); render(); } })),
-      h("button", { type: "button", text: "העתק לאקסל", onclick: () => copyText(tsv(), stat) }), stat)));
   const depK = R.depIdx != null ? Math.floor((R.depIdx - R.start) / 12) : -1;
   const drawK = Math.floor((R.drawIdx - R.start) / 12);
-  const body = h("tbody", null, R.rows.map((r) => h("tr", { class: r.k === depK ? "dep" : r.k === drawK && R.drawIdx > R.start ? "mark" : null }, cols.map((col) => {
-    const v = val(col, r);
-    if (typeof v !== "number") return td(v);
+  const canFilter = R.drawIdx > R.start;
+  const rows = ui.tret && canFilter ? R.rows.filter((r) => r.k >= drawK) : R.rows;
+  const tsv = () => [cols.map((x) => x[0]).join("\t")].concat(rows.map((r) => cols.map((col) => { const v = val(col, r); return typeof v === "number" ? Math.round(v) : v; }).join("\t"))).join("\n");
+  const seg = (label, items) => h("div", { class: "seg", role: "group", "aria-label": label }, items.map((it) => h("button", { type: "button", "aria-pressed": String(it[1]), text: it[0], onclick: it[2] })));
+  wrap.appendChild(h("div", { class: "shead" }, h("h2", { text: "תחזית שנה אחר שנה" }),
+    h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
+      seg("תצוגת תזרים", [["ממוצע חודשי", monthly, () => { ui.tmode = "m"; saveUI(); render(); }], ["סכום שנתי", !monthly, () => { ui.tmode = "y"; saveUI(); render(); }]]),
+      canFilter ? seg("שורות", [["כל השנים", !ui.tret, () => { ui.tret = false; saveUI(); render(); }], ["מהפרישה", ui.tret, () => { ui.tret = true; saveUI(); render(); }]]) : null,
+      h("button", { type: "button", text: "העתק לאקסל", onclick: () => copyText(tsv(), "הטבלה הועתקה. אפשר להדביק באקסל") }))));
+  const body = h("tbody", null, rows.map((r) => h("tr", { class: r.k === depK ? "dep" : r.k === drawK && canFilter ? "mark" : null }, cols.map((col, i) => {
+    const v = val(col, r), sc = i === 0 ? "s1 " : i === 1 ? "s2 " : "";
+    if (typeof v !== "number") return td(v, sc + (i === 0 ? "num" : ""));
     return td(Math.abs(v) < 0.5 ? "—" : (col[2] === 2 ? signed(v) : money(v)), "n num " + (col[2] === 2 && Math.abs(v) >= 0.5 ? (v < 0 ? "neg" : "pos") : ""));
   }))));
-  wrap.appendChild(h("div", { class: "panel" }, h("div", { class: "tblwrap" }, h("table", null, h("thead", null, h("tr", null, cols.map((col, i) => th(col[0], i > 1)))), body))));
+  wrap.appendChild(h("div", { class: "panel", style: "padding:0;overflow:hidden" }, h("div", { class: "tblwrap sticky" }, h("table", null,
+    h("thead", null, h("tr", null, cols.map((col, i) => h("th", { class: i === 0 ? "s1" : i === 1 ? "s2" : "n", text: col[0] })))), body))));
   wrap.appendChild(h("p", { class: "note", text: "כל שורה היא 12 חודשים מהיום, במחירי היום. תזרים: " + (monthly ? "ממוצע חודשי באותה שנה" : "סכום שנתי") + "; הון: סוף השנה. שורה מודגשת: תחילת הפרישה" + (depK >= 0 ? "; אדומה: השנה שבה ההון הנזיל אוזל." : ".") + " גילים: " + R.mem.map(memName).join(" / ") + "." }));
   return wrap;
 }
@@ -1684,6 +1948,8 @@ function render(){
 
 window.__RP = { simulate, sustainable, sampleClients, bracketTax, legalAge, getState: () => state };
 load();
+if (theme !== "system") applyTheme();
+lastSaved = JSON.stringify(state);
 render();
 })();
 </script>
