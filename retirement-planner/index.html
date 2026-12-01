@@ -931,6 +931,11 @@ function newClientForm(){
     }
   });
 }
+function deleteClient(c){
+  const prev = lastSaved, prevCid = c.id;
+  state.clients = state.clients.filter((x) => x !== c); ui.cid = null; ui.cv = false; ui.report = false; saveUI(); save(); render(); window.scrollTo(0, 0);
+  toast("התיק \"" + c.name + "\" נמחק", prev ? () => { state = normalize(JSON.parse(prev)); ui.cid = prevCid; saveUI(); save(); render(); toast("המחיקה בוטלה"); } : null);
+}
 function clientForm(c){
   openForm({
     title: "פרטי התיק", values: c,
@@ -942,7 +947,7 @@ function clientForm(c){
     ],
     onSave: (o) => { Object.assign(c, o); commit(c); },
     deleteLabel: "מחק תיק",
-    onDelete: () => { state.clients = state.clients.filter((x) => x !== c); ui.cid = null; saveUI(); save(); render(); }
+    onDelete: () => deleteClient(c)
   });
 }
 function memberForm(c, m){
@@ -1834,7 +1839,8 @@ function viewProfile(c, R){
       c.notes ? h("div", { class: "kv" }, h("span", { text: "הערות" }), h("b", { text: c.notes })) : null,
       h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:6px" },
         h("button", { type: "button", text: "ערוך פרטים", onclick: () => clientForm(c) }),
-        h("button", { type: "button", text: "שכפל תיק", onclick: () => { const d = normClient(JSON.parse(JSON.stringify(c))); d.id = uid(); d.name = c.name + " (עותק)"; d.sample = false; state.clients.unshift(d); ui.cid = d.id; saveUI(); commit(d); } })))));
+        h("button", { type: "button", text: "שכפל תיק", onclick: () => { const d = normClient(JSON.parse(JSON.stringify(c))); d.id = uid(); d.name = c.name + " (עותק)"; d.sample = false; state.clients.unshift(d); ui.cid = d.id; saveUI(); commit(d, "נוצר עותק של התיק"); } }),
+        h("button", { type: "button", class: "danger", text: "מחק תיק", onclick: () => openConfirm("מחיקת התיק", "למחוק את התיק \"" + c.name + "\" עם כל הנתונים שלו? אפשר לבטל מיד אחרי המחיקה.", "מחק תיק", () => deleteClient(c)) })))));
   const cards = h("div", { class: "cards" }, R.mem.map((x) => h("div", { class: "card" },
     h("div", { class: "head" }, h("div", null, h("div", { class: "name", text: memName(x) }), h("div", { class: "sub2", text: (x.m.gender === "f" ? "אישה" : "גבר") + " · נולד/ה " + ymShow(x.m.birth) + " · גיל " + ageText(Math.floor(ageAt(x, now) * 12) / 12) })), h("span", { class: "pill", text: x.i === 0 ? "ראשי" : "בן/בת זוג" })),
     h("div", { class: "kv" }, h("span", { text: "גיל פרישה חוקי" }), h("b", { text: ageText(x.legal) })),
