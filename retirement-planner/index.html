@@ -1,0 +1,1691 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>תכנון פרישה מתקדם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600&family=Rubik:wght@400;500;600&display=swap">
+<style>
+/* VOICE  work tool for a financial planner, same language as the personal wealth dashboard
+   IDEA   a planner's client file: one folder per household, tabs like the sections of a retirement report
+   PICTURE the funding chart (how pensions, ביטוח לאומי, other income and capital draws meet the spending line, year by year)
+   COLOUR dashboard tokens: pale ground, white panels, indigo accent; chart series validated for colour-blind separation
+   TYPE   Assistant for text, Rubik for figures (as in the dashboard)
+   LAYOUT header + tabs; overview = hero figures, funding chart beside capital chart, checks; stacks to one column on phones */
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --bg:#f4f5f9; --panel:#ffffff; --ink:#161b2e; --muted:#5d6479; --line:#e0e3ee;
+  --accent:#3446c8; --accent-ink:#ffffff; --accent-soft:#e6e9fb;
+  --good:#1f8a5b; --bad:#c23b3b; --warn:#a36a0c;
+  --good-bg:#e3f4ec; --bad-bg:#fbe7e7; --warn-bg:#f8efd9;
+  --c1:#3446c8; --c2:#00959e; --c3:#d98e04; --c4:#c2456b;
+  --f-body:"Assistant","Segoe UI",Arial,sans-serif;
+  --f-num:"Rubik","Assistant",Arial,sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#12141f; --panel:#1a1d2b; --ink:#e8eaf4; --muted:#9aa1b9; --line:#2b3047;
+    --accent:#8c9bff; --accent-ink:#12141f; --accent-soft:#232846;
+    --good:#6fcf97; --bad:#ef8a80; --warn:#e2b45a;
+    --good-bg:#1d3427; --bad-bg:#3a2323; --warn-bg:#382f1c;
+    --c1:#7d8cf5; --c2:#2fb0b3; --c3:#c88a1f; --c4:#d96b8e;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#12141f; --panel:#1a1d2b; --ink:#e8eaf4; --muted:#9aa1b9; --line:#2b3047;
+  --accent:#8c9bff; --accent-ink:#12141f; --accent-soft:#232846;
+  --good:#6fcf97; --bad:#ef8a80; --warn:#e2b45a;
+  --good-bg:#1d3427; --bad-bg:#3a2323; --warn-bg:#382f1c;
+  --c1:#7d8cf5; --c2:#2fb0b3; --c3:#c88a1f; --c4:#d96b8e;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+.wrap>*{min-width:0}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;font-family:var(--f-num);white-space:nowrap}
+.ltr{direction:ltr;text-align:left}
+h1,h2,h3{font-family:var(--f-body);margin:0}
+h1{font-weight:600;font-size:clamp(26px,5vw,34px);line-height:1.15;text-wrap:balance}
+h2{font-weight:600;font-size:20px}
+h3{font-weight:600;font-size:16px}
+.sub{color:var(--muted);font-size:14px;margin-top:4px}
+.note{color:var(--muted);font-size:13.5px;margin:0}
+button{font-family:inherit;font-size:14px;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;min-height:36px}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button.danger{color:var(--bad);border-color:var(--bad)}
+button.ghost{border-color:transparent;background:transparent;color:var(--accent);padding:5px 8px}
+button.ghost:hover{background:var(--accent-soft)}
+button:disabled{opacity:.5;cursor:default}
+header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+header.top>div{min-width:0}
+.back{margin-inline-start:-8px;margin-bottom:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.privbar{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel)}
+.privbar button{border:0;padding:5px 10px;font-size:13px;background:transparent;border-radius:7px;min-height:30px}
+.privbar button[aria-pressed="true"]{background:var(--accent-soft);font-weight:600}
+.banner{border-radius:var(--r);padding:12px 14px;font-size:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.banner.warn{background:var(--warn-bg)}
+.banner.info{background:var(--accent-soft)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.tile .lbl{font-size:13px;color:var(--muted)}
+.tile .v{font-family:var(--f-num);font-size:23px;font-weight:500;line-height:1.2}
+.tile .meta{font-size:12.5px;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+.shead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card .name{font-weight:600;font-size:16px}
+.card .sub2{color:var(--muted);font-size:13px}
+button.card{text-align:right;font-size:15px;line-height:1.5;padding:14px 16px}
+button.card:hover{border-color:var(--accent)}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ink);font-weight:600;white-space:nowrap}
+.pill.good{background:var(--good-bg);color:var(--good)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--muted)}
+.kv b{font-weight:500;color:var(--ink)}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:22px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center;background:transparent}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:13px;vertical-align:bottom}
+td.n,th.n{text-align:left}
+tfoot td{font-weight:600;border-bottom:0}
+tr.mark td{background:var(--accent-soft)}
+tr.dep td{background:var(--bad-bg)}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{min-width:0}
+.row .t b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t span{color:var(--muted);font-size:13px}
+input[type=text],select,textarea{font-family:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:38px}
+textarea{min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;direction:ltr;text-align:left}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--muted);padding:9px 13px;white-space:nowrap;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;flex:none}
+.tabs button:hover{color:var(--ink);background:var(--accent-soft)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.hero .panel{display:flex;flex-direction:column;gap:8px}
+.hero .lbl{color:var(--muted);font-size:14px}
+.big{font-family:var(--f-num);font-weight:500;font-size:clamp(34px,7vw,50px);line-height:1.05;letter-spacing:-.01em}
+.big small{font-family:var(--f-body);font-size:15px;color:var(--muted);font-weight:400;letter-spacing:0;margin-inline-start:6px}
+.verdict{font-size:clamp(22px,4vw,28px);font-weight:600;line-height:1.2}
+.verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)} .verdict.warn{color:var(--warn)}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:2px}
+.meter span{display:block;height:100%;border-radius:6px}
+.fig{position:relative;height:300px;margin-top:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr;overflow:visible}
+.fig .ax{fill:var(--muted);font-size:11.5px;font-family:var(--f-num)}
+.fig .gl{stroke:var(--line);stroke-width:1}
+.fig .base{stroke:var(--muted);stroke-width:1}
+.fig .spendln{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.fig .shortseg{fill:var(--bad-bg);stroke:var(--bad);stroke-width:1.2;stroke-dasharray:3 2}
+.fig .hl{fill:var(--ink);opacity:.06}
+.fig .mk{stroke-width:1.5;stroke-dasharray:4 3}
+.fig .lb{font-size:12px;font-family:var(--f-body);font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.fig .xh{stroke:var(--muted);stroke-width:1}
+.fig .dot{stroke:var(--panel);stroke-width:2}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.14);min-width:190px;z-index:3;display:flex;flex-direction:column;gap:2px}
+.tip b{font-weight:600;margin-bottom:2px}
+.tip .r{display:flex;justify-content:space-between;gap:14px;color:var(--muted)}
+.tip .r span:last-child{color:var(--ink)}
+.tip .r.tot{border-top:1px solid var(--line);margin-top:3px;padding-top:3px;font-weight:600}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:8px}
+.lg span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
+.sw.line{height:2px;border-radius:0;background:var(--ink)}
+.sw.short{background:var(--bad-bg);border:1px dashed var(--bad)}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.checks li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border-radius:999px;padding:4px 12px;min-height:32px;font-size:13.5px}
+.chips button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar .search{max-width:260px}
+.inl{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 6.5em 36px;gap:8px;align-items:center;padding:5px 0}
+.inl.hd{padding:0;font-size:12.5px;color:var(--muted)}
+.inl .end{text-align:center}
+.inl input{min-height:34px;font-size:15px;padding:5px 8px}
+.inl .lab{font-size:14px}
+.seg{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel)}
+.seg button{border:0;padding:4px 10px;font-size:13px;background:transparent;border-radius:7px;min-height:28px}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);font-weight:600}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(10,12,24,.55);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));z-index:50}
+.dlg{background:var(--panel);color:var(--ink);border-radius:14px;width:100%;max-width:600px;max-height:100%;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.dlg h3{font-size:18px;font-weight:600}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.ff{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ff.full{grid-column:1/-1}
+.ff .fl{font-size:13px;color:var(--muted)}
+.ff .fh{font-size:12px;color:var(--muted)}
+.ff.chk{flex-direction:row;align-items:flex-start;gap:8px}
+.ff.chk span{font-size:14px;color:var(--ink)}
+.ff.chk input{margin-top:3px}
+.fsec{grid-column:1/-1;font-weight:600;font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.ferr{color:var(--bad);font-size:13.5px;min-height:1.2em}
+.dact{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.dact .sp{flex:1}
+.welcome{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.welcome h2{font-size:24px}
+.welcome p{margin:0;max-width:66ch}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;width:100%}
+.mods div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.mods b{display:block;font-weight:600}
+.mods span{color:var(--muted);font-size:13px}
+@media (max-width:600px){
+  .inl{grid-template-columns:minmax(0,1fr) 5.5em 5.5em 36px}
+  .fig{height:260px}
+  th,td{padding:7px 6px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="note">טוען…</p></div>
+<div id="modal"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= constants ================= */
+const KEY = "retirement-planner-v1";
+const UI_KEY = "retirement-planner-ui";
+const PRIV_KEY = "retirement-planner-privacy";
+const MASK = "•••••";
+
+const TYPES = { self: "עצמאי", retiree: "גמלאי", retself: "גמלאי עצמאי", general: "כללי" };
+const PEN_PRODUCT = ["קרן פנסיה", "ביטוח מנהלים", "קופת גמל", "קרן השתלמות", "גמל להשקעה", "פוליסת חיסכון", "חיסכון לכל ילד"];
+const LUMP_PRODUCTS = ["קרן השתלמות", "גמל להשקעה", "פוליסת חיסכון", "חיסכון לכל ילד"];
+const PROV_LIST = ["מגדל", "הראל", "כלל", "מנורה מבטחים", "הפניקס", "מיטב", "אלטשולר שחם", "מור", "אנליסט", "ילין לפידות", "אינפיניטי", "הכשרה"];
+const PAYOUT = { auto: "לפי סוג המוצר", annuity: "קצבה", lump: "הון חד-פעמי", mixed: "משולב (חלק קצבה)" };
+const INC_KIND = { work: "עבודה / עסק", rent: "שכר דירה", budget: "פנסיה תקציבית", annuity: "קצבה קיימת", other: "אחר" };
+const TAX_MODE = { auto: "לפי סוג ההכנסה", brackets: "לפי מדרגות מס", qualified: "קצבה מזכה (פטור בקיבוע זכויות)", exempt: "פטור ממס", flat: "שיעור מס קבוע" };
+const TAX_AUTO = { work: "brackets", rent: "flat", budget: "qualified", annuity: "qualified", other: "brackets" };
+const TABS = [["overview", "סקירה"], ["profile", "פרופיל והנחות"], ["pension", "חיסכון פנסיוני"], ["income", "הכנסות בפרישה"], ["spend", "הוצאות"], ["assets", "הון ונכסים"], ["scen", "תרחישים"], ["table", "תחזית שנתית"]];
+
+/* Israeli parameters, tax year 2026 (editable in "פרמטרים") */
+const DEF_PARAMS = () => ({
+  year: 2026,
+  brackets: [[7010, 10], [10060, 14], [19000, 20], [25100, 31], [46690, 35], [60130, 47], [null, 50]],
+  credit: 242,          // שווי נקודת זיכוי לחודש
+  ceiling: 9430,        // תקרת קצבה מזכה לחודש
+  exemptNow: 57.5,      // שיעור פטור לקצבה מזכה 2026
+  exempt2028: 67,       // שיעור פטור משנת 2028
+  btlBase: 1838,        // קצבת אזרח ותיק בסיסית ליחיד
+  btlBase80: 1941,      // מגיל 80
+  btlSpouse: 924        // תוספת בן/בת זוג
+});
+
+/* ================= state ================= */
+const uid = () => Math.random().toString(36).slice(2, 9);
+const blank = () => ({ v: 1, params: DEF_PARAMS(), clients: [] });
+let state = blank();
+let ui = { cid: null, tab: "overview", filter: "all", q: "", tmode: "m" };
+let storageOK = true;
+let priv = false;
+let focusKey = null;
+let observers = [];
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+function nNum(x, d){ x = Number(x); return isFinite(x) ? x : (d == null ? 0 : d); }
+function nOpt(x){ if (x == null || x === "") return null; x = Number(x); return isFinite(x) ? x : null; }
+const nStr = (x, len) => String(x == null ? "" : x).slice(0, len || 80);
+const arr = (x) => (Array.isArray(x) ? x.slice(0, 300) : []);
+const pick = (x, map, d) => (Object.prototype.hasOwnProperty.call(map, x) ? x : d);
+
+function newMember(gender){
+  return { id: uid(), name: "", gender: gender || "m", birth: "1970-01", retireMode: "legal", retireAge: null, points: gender === "f" ? 2.75 : 2.25, exemptAlloc: 100 };
+}
+function newClient(){
+  return normClient({ id: uid(), name: "לקוח חדש", type: "general", members: [newMember("m")], created: new Date().toISOString() });
+}
+function normParams(o){
+  const d = DEF_PARAMS();
+  if (!o || typeof o !== "object") return d;
+  const p = {};
+  ["credit", "ceiling", "exemptNow", "exempt2028", "btlBase", "btlBase80", "btlSpouse"].forEach((k) => { p[k] = nNum(o[k], d[k]); });
+  p.year = nNum(o.year, d.year);
+  const b = arr(o.brackets).filter((x) => Array.isArray(x) && x.length === 2).map((x) => [x[0] == null ? null : nNum(x[0]), nNum(x[1])]);
+  p.brackets = b.length && b[b.length - 1][0] == null ? b : d.brackets;
+  return p;
+}
+function normClient(o){
+  const c = {
+    id: nStr(o.id) || uid(), name: nStr(o.name) || "לקוח", type: pick(o.type, TYPES, "general"),
+    notes: nStr(o.notes, 1000), sample: !!o.sample, created: nStr(o.created), updated: nStr(o.updated),
+    currentNet: nNum(o.currentNet)
+  };
+  c.members = arr(o.members).slice(0, 2).map((m) => ({
+    id: nStr(m.id) || uid(), name: nStr(m.name, 40), gender: m.gender === "f" ? "f" : "m",
+    birth: /^\d{4}-(0[1-9]|1[0-2])$/.test(String(m.birth)) ? String(m.birth) : "1970-01",
+    retireMode: m.retireMode === "custom" ? "custom" : "legal", retireAge: nOpt(m.retireAge),
+    points: nNum(m.points, m.gender === "f" ? 2.75 : 2.25), exemptAlloc: clamp(nNum(m.exemptAlloc, 100), 0, 100)
+  }));
+  if (!c.members.length) c.members = [newMember("m")];
+  const ids = c.members.map((m) => m.id);
+  const own = (x) => (ids.indexOf(x) >= 0 ? x : ids[0]);
+  const a = o.assume || {};
+  c.assume = { horizon: clamp(nNum(a.horizon, 95), 60, 110), retPension: nNum(a.retPension, 3.5), retLiquid: nNum(a.retLiquid, 3), coef: nNum(a.coef, 200) > 0 ? nNum(a.coef, 200) : 200 };
+  c.products = arr(o.products).map((p) => ({
+    id: nStr(p.id) || uid(), owner: own(p.owner), product: nStr(p.product, 40), provider: nStr(p.provider, 40),
+    balance: nNum(p.balance), deposit: nNum(p.deposit), feeDep: nNum(p.feeDep), feeBal: nNum(p.feeBal), ret: nOpt(p.ret),
+    payout: pick(p.payout, PAYOUT, "auto"), annuityPct: clamp(nNum(p.annuityPct, 100), 0, 100),
+    payoutAge: nOpt(p.payoutAge), depositUntil: nOpt(p.depositUntil), coef: nOpt(p.coef) && nOpt(p.coef) > 0 ? nOpt(p.coef) : null
+  }));
+  c.incomes = arr(o.incomes).map((i) => ({
+    id: nStr(i.id) || uid(), owner: own(i.owner), kind: i.kind === "btl" ? "btl" : pick(i.kind, INC_KIND, "other"),
+    label: nStr(i.label, 60), amount: nNum(i.amount), from: nOpt(i.from), to: nOpt(i.to),
+    tax: pick(i.tax, TAX_MODE, "auto"), flat: nNum(i.flat, 10), years: nNum(i.years, 35), spouseAdd: !!i.spouseAdd
+  }));
+  const s = o.spend || {};
+  c.spend = {
+    target: nNum(s.target),
+    phases: arr(s.phases).map((x) => ({ id: nStr(x.id) || uid(), from: nOpt(x.from), pct: clamp(nNum(x.pct, 100), 0, 300) })),
+    items: arr(s.items).map((x) => ({ id: nStr(x.id) || uid(), label: nStr(x.label, 60), amount: nNum(x.amount), from: nOpt(x.from), to: nOpt(x.to) })),
+    events: arr(s.events).map((x) => ({ id: nStr(x.id) || uid(), label: nStr(x.label, 60), age: nNum(x.age, 70), amount: nNum(x.amount), kind: x.kind === "in" ? "in" : "out" }))
+  };
+  if (!c.spend.phases.length) c.spend.phases = [{ id: uid(), from: null, pct: 100 }];
+  c.assets = arr(o.assets).map((x) => ({
+    id: nStr(x.id) || uid(), owner: own(x.owner), kind: x.kind === "property" ? "property" : "liquid", label: nStr(x.label, 60),
+    value: nNum(x.value), contrib: nNum(x.contrib), contribUntil: nOpt(x.contribUntil), ret: nOpt(x.ret), sellAge: nOpt(x.sellAge)
+  }));
+  c.scenarios = arr(o.scenarios).slice(0, 8).map((x) => ({
+    id: nStr(x.id) || uid(), name: nStr(x.name, 40) || "תרחיש", retP: nOpt(x.retP), retS: nOpt(x.retS),
+    retDelta: nNum(x.retDelta), spendPct: nNum(x.spendPct), extraSave: nNum(x.extraSave), horizon: nOpt(x.horizon)
+  }));
+  return c;
+}
+function normalize(o){
+  const b = blank();
+  if (!o || typeof o !== "object") return b;
+  b.params = normParams(o.params);
+  b.clients = arr(o.clients).filter((x) => x && typeof x === "object").map(normClient);
+  return b;
+}
+function load(){
+  try { const t = "__t"; localStorage.setItem(t, "1"); localStorage.removeItem(t); } catch (e) { storageOK = false; }
+  if (!storageOK) return;
+  try { const raw = localStorage.getItem(KEY); if (raw) state = normalize(JSON.parse(raw)); } catch (e) { state = blank(); }
+  try { const u = JSON.parse(localStorage.getItem(UI_KEY) || "{}"); if (u && typeof u === "object") Object.assign(ui, { cid: u.cid || null, tab: pick(u.tab, Object.fromEntries(TABS), "overview"), filter: u.filter || "all", tmode: u.tmode === "y" ? "y" : "m" }); } catch (e) { /* ignore */ }
+  try { priv = localStorage.getItem(PRIV_KEY) === "1"; } catch (e) { /* ignore */ }
+}
+function save(){
+  if (!storageOK) return;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { storageOK = false; }
+}
+function saveUI(){ if (!storageOK) return; try { localStorage.setItem(UI_KEY, JSON.stringify({ cid: ui.cid, tab: ui.tab, filter: ui.filter, tmode: ui.tmode })); } catch (e) { /* ignore */ } }
+function touch(c){ if (c) c.updated = new Date().toISOString(); }
+function commit(c){ touch(c); save(); render(); }
+const activeClient = () => state.clients.find((c) => c.id === ui.cid) || null;
+
+/* ================= helpers ================= */
+function h(tag, p){
+  const e = document.createElement(tag);
+  if (p) for (const k in p){
+    const v = p[k];
+    if (v == null || v === false) continue;
+    if (k === "text") e.textContent = v;
+    else if (k === "class") e.className = v;
+    else if (k === "style") e.style.cssText = v;
+    else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (let i = 2; i < arguments.length; i++){
+    [].concat(arguments[i]).forEach((c) => {
+      if (c == null || c === false) return;
+      e.appendChild(typeof c === "object" ? c : document.createTextNode(String(c)));
+    });
+  }
+  return e;
+}
+function svgEl(tag, attrs, text){
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const fmt0 = new Intl.NumberFormat("he-IL", { maximumFractionDigits: 0 });
+const fmt2 = new Intl.NumberFormat("he-IL", { maximumFractionDigits: 2 });
+function money(n){
+  if (n == null || !isFinite(n)) return "—";
+  if (priv) return "₪" + MASK;
+  const r = Math.round(n);
+  return (r < 0 ? "-" : "") + "₪" + fmt0.format(Math.abs(r));
+}
+function signed(n){ return (Math.round(n) > 0 ? "+" : "") + money(n); }
+function moneyS(n){
+  if (priv) return "₪•••";
+  const a = Math.abs(n); let s;
+  if (a >= 1e6) s = (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+  else if (a >= 1e3) s = Math.round(a / 1e3) + "K";
+  else s = String(Math.round(a));
+  return (n < 0 ? "-" : "") + "₪" + s;
+}
+function pct(v, d){ if (v == null || !isFinite(v)) return "—"; return v.toFixed(d == null ? 1 : d).replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1") + "%"; }
+function parseNum(s){
+  const t = String(s).replace(/[,\s₪%]/g, "");
+  if (t === "" || t === "-" || t === ".") return null;
+  const n = Number(t);
+  return isFinite(n) ? n : null;
+}
+function parseYM(s){
+  s = String(s).trim();
+  const mk = (y, m) => (y < 1920 || y > new Date().getFullYear() || m < 1 || m > 12 ? null : y + "-" + String(m).padStart(2, "0"));
+  let m = s.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{4})$/); if (m) return mk(+m[2], +m[1]);
+  m = s.match(/^(\d{4})-(\d{1,2})$/); if (m) return mk(+m[1], +m[2]);
+  m = s.match(/^(\d{4})$/); if (m) return mk(+m[1], 1);
+  return null;
+}
+const ymShow = (b) => (b ? b.slice(5, 7) + "/" + b.slice(0, 4) : "");
+const nowIdx = () => { const d = new Date(); return d.getFullYear() * 12 + d.getMonth(); };
+const idxYM = (i) => String((i % 12) + 1).padStart(2, "0") + "/" + Math.floor(i / 12);
+function ageText(a){
+  if (a == null || !isFinite(a)) return "—";
+  const t = Math.round(a * 12), y = Math.floor(t / 12), mo = t % 12;
+  return mo ? y + " ו-" + mo + " ח׳" : String(y);
+}
+const dateHe = (iso) => { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("he-IL"); };
+function nice(x){ if (x <= 0) return 1; const e = Math.pow(10, Math.floor(Math.log10(x))); const f = x / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
+const memName = (x) => x.m.name || (x.i === 0 ? "לקוח ראשי" : "בן/בת זוג");
+const payoutOf = (p) => (p.payout === "auto" ? (LUMP_PRODUCTS.indexOf(p.product) >= 0 ? "lump" : "annuity") : p.payout);
+const taxOf = (i) => (i.tax === "auto" ? TAX_AUTO[i.kind] || "brackets" : i.tax);
+const sumBy = (a, f) => a.reduce((s, x) => s + f(x), 0);
+
+/* ================= engine ================= */
+/* Women's retirement age by birth year (חוק גיל פרישה, after the 2021 amendment); men 67. */
+function legalAge(m){
+  const y = +m.birth.slice(0, 4);
+  if (m.gender === "m") return 67;
+  if (y <= 1959) return 62;
+  if (y >= 1970) return 65;
+  return { 1960: 62 + 4 / 12, 1961: 62 + 8 / 12, 1962: 63, 1963: 63.25, 1964: 63.5, 1965: 63.75, 1966: 64, 1967: 64.25, 1968: 64.5, 1969: 64.75 }[y];
+}
+const bIdx = (birth) => +birth.slice(0, 4) * 12 + (+birth.slice(5, 7)) - 1;
+function memInfo(c, ov){
+  return c.members.map((m, i) => {
+    const b = bIdx(m.birth), legal = legalAge(m);
+    let ret = m.retireMode === "custom" && m.retireAge != null ? m.retireAge : legal;
+    const o = ov ? (i === 0 ? ov.retP : ov.retS) : null;
+    if (o != null) ret = o;
+    return { m, i, b, legal, ret, retIdx: b + Math.round(ret * 12) };
+  });
+}
+const ageAt = (x, idx) => (idx - x.b) / 12;
+const idxAt = (x, age) => x.b + Math.round(age * 12);
+function bracketTax(x){
+  let t = 0, prev = 0;
+  for (const br of state.params.brackets){
+    const top = br[0] == null ? Infinity : br[0];
+    if (x > prev) t += (Math.min(x, top) - prev) * br[1] / 100;
+    prev = top;
+    if (x <= top) break;
+  }
+  return t;
+}
+/* קצבת אזרח ותיק: base × (1 + seniority 2% per insured year beyond 10, max 50%) × (1 + 5% per deferred year up to 70) + spouse supplement */
+function btlAmt(inc, x, age){
+  const P = state.params;
+  const base = age >= 80 ? P.btlBase80 : P.btlBase;
+  const sen = Math.min(50, Math.max(0, Math.floor(inc.years || 0) - 10) * 2);
+  const from = inc.from != null ? inc.from : x.legal;
+  const defer = Math.max(0, Math.min(70, from) - x.legal) * 5;
+  return base * (1 + sen / 100) * (1 + defer / 100) + (inc.spouseAdd ? P.btlSpouse : 0);
+}
+const exemptPct = (year) => (year >= 2028 ? state.params.exempt2028 : state.params.exemptNow);
+
+/* Monthly simulation in today's money (real terms). Accumulation until the primary member retires,
+   then a full cash flow: incomes - tax vs spending, with the gap drawn from (or saved to) liquid capital. */
+function simulate(c, ov){
+  ov = ov || {};
+  const A = c.assume, P = state.params;
+  const start = nowIdx();
+  const mem = memInfo(c, ov);
+  const byId = {}; mem.forEach((x) => { byId[x.m.id] = x; });
+  const own = (id) => byId[id] || mem[0];
+  const pri = mem[0];
+  const horizon = ov.horizon || A.horizon || 95;
+  let end = idxAt(pri, horizon);
+  if (end < start + 12) end = start + 12;
+  const drawIdx = Math.max(start, pri.retIdx);
+  const rd = ov.retDelta || 0;
+  const mr = (r) => Math.pow(1 + (r + rd) / 100, 1 / 12) - 1;
+  const mr0 = (r) => Math.pow(1 + r / 100, 1 / 12) - 1;
+
+  const prods = c.products.map((p) => {
+    const o = own(p.owner), po = payoutOf(p);
+    return {
+      p, o, bal: p.balance, r: mr(p.ret != null ? p.ret : A.retPension), fee: (p.feeBal || 0) / 1200,
+      dep: (p.deposit || 0) * (1 - (p.feeDep || 0) / 100),
+      depEnd: idxAt(o, p.depositUntil != null ? p.depositUntil : o.ret),
+      pay: Math.max(start, idxAt(o, p.payoutAge != null ? p.payoutAge : o.ret)),
+      ap: po === "lump" ? 0 : po === "annuity" ? 1 : p.annuityPct / 100,
+      coef: p.coef || A.coef || 200, ann: 0, cap: 0, lump: 0, paid: false, payIdx: null
+    };
+  });
+  const liq = c.assets.filter((a) => a.kind === "liquid").map((a) => {
+    const o = own(a.owner);
+    return { a, bal: a.value, r: mr(a.ret != null ? a.ret : A.retLiquid), contrib: a.contrib || 0, cEnd: idxAt(o, a.contribUntil != null ? a.contribUntil : o.ret) };
+  });
+  const props = c.assets.filter((a) => a.kind === "property").map((a) => {
+    const o = own(a.owner);
+    return { a, val: a.value, r: mr0(a.ret || 0), sell: a.sellAge != null ? Math.max(start, idxAt(o, a.sellAge)) : Infinity, sold: false };
+  });
+  const evs = c.spend.events.map((e) => ({ e, idx: idxAt(pri, e.age) })).filter((x) => x.idx >= start && x.idx < end);
+  const incs = c.incomes.map((i) => {
+    const o = own(i.owner);
+    const from = i.from != null ? i.from : (i.kind === "btl" ? o.legal : 0);
+    return { i, o, from, to: i.to, mode: i.kind === "btl" ? "btl" : taxOf(i), cat: i.kind === "budget" || i.kind === "annuity" ? "ann" : "oth" };
+  });
+  const target = (ov.target != null ? ov.target : c.spend.target) * (1 + (ov.spendPct || 0) / 100);
+  const phases = c.spend.phases.slice().sort((a, b) => (a.from == null ? -1 : a.from) - (b.from == null ? -1 : b.from));
+  const phasePct = (age) => { let v = 100; phases.forEach((ph) => { if ((ph.from == null ? -1 : ph.from) <= age) v = ph.pct; }); return v; };
+  const extra = ov.extraSave || 0;
+
+  let pool = 0, poolR = mr(A.retLiquid), merged = false, shortTot = 0, depIdx = null, liqAtDraw = null;
+  const fy = { n: 0, net: 0, spend: 0, gross: 0, tax: 0, ann: 0, btl: 0, oth: 0 };
+  const rows = []; let row = null;
+  const init = { pen: sumBy(prods, (x) => x.bal), liq: sumBy(liq, (x) => x.bal), prop: sumBy(props, (x) => x.val) };
+
+  for (let idx = start; idx < end; idx++){
+    const k = Math.floor((idx - start) / 12);
+    if (!row || row.k !== k){
+      row = { k, idx, year: Math.floor(idx / 12), ages: mem.map((x) => ageAt(x, idx)), mc: 0, dm: 0, dep: 0, contrib: 0, lumpIn: 0, sale: 0, evIn: 0, evOut: 0,
+        ann: 0, annNet: 0, btl: 0, oth: 0, othNet: 0, tax: 0, gross: 0, net: 0, spend: 0, draw: 0, save: 0, short: 0, pen: 0, liq: 0, prop: 0, total: 0 };
+      rows.push(row);
+    }
+    row.mc++;
+    /* pension products */
+    prods.forEach((x) => {
+      if (x.paid) return;
+      if (idx >= x.pay){
+        x.cap = x.bal; x.ann = x.bal * x.ap / x.coef; x.lump = x.bal * (1 - x.ap);
+        pool += x.lump; row.lumpIn += x.lump; x.bal = 0; x.paid = true; x.payIdx = idx;
+        return;
+      }
+      x.bal = x.bal * (1 + x.r) * (1 - x.fee);
+      if (idx < x.depEnd){ x.bal += x.dep; row.dep += x.p.deposit || 0; }
+    });
+    /* liquid capital: separate items until household retirement, then one pool */
+    if (!merged){
+      liq.forEach((l) => { l.bal *= 1 + l.r; if (idx < l.cEnd && idx < drawIdx){ l.bal += l.contrib; row.contrib += l.contrib; } });
+      if (extra && idx < drawIdx){ pool += extra; row.contrib += extra; }
+      if (idx >= drawIdx){
+        const pos = Math.max(pool, 0) + sumBy(liq, (l) => Math.max(l.bal, 0));
+        const w = Math.max(pool, 0) * poolR + sumBy(liq, (l) => Math.max(l.bal, 0) * l.r);
+        if (pos > 0) poolR = w / pos;
+        pool += sumBy(liq, (l) => l.bal); liq.forEach((l) => { l.bal = 0; });
+        merged = true; liqAtDraw = pool;
+      }
+    }
+    /* property */
+    props.forEach((p) => {
+      if (p.sold) return;
+      if (idx >= p.sell){ pool += p.val; row.sale += p.val; p.val = 0; p.sold = true; }
+      else p.val *= 1 + p.r;
+    });
+    /* one-off events */
+    evs.forEach((x) => { if (x.idx === idx){ if (x.e.kind === "in"){ pool += x.e.amount; row.evIn += x.e.amount; } else { pool -= x.e.amount; row.evOut += x.e.amount; } } });
+    /* retirement cash flow */
+    if (idx >= drawIdx){
+      row.dm++;
+      const yr = Math.floor(idx / 12), exP = exemptPct(yr);
+      let annG = 0, annT = 0, btl = 0, othG = 0, othT = 0;
+      mem.forEach((x) => {
+        const age = ageAt(x, idx);
+        const ent = [];
+        prods.forEach((p) => { if (p.paid && p.o === x && p.ann > 0) ent.push({ cat: "ann", amt: p.ann, mode: "qualified" }); });
+        incs.forEach((it) => {
+          if (it.o !== x || age < it.from || (it.to != null && age >= it.to)) return;
+          if (it.mode === "btl"){ btl += btlAmt(it.i, x, age); return; }
+          ent.push({ cat: it.cat, amt: it.i.amount, mode: it.mode, flat: it.i.flat });
+        });
+        if (!ent.length) return;
+        const q = sumBy(ent.filter((e) => e.mode === "qualified"), (e) => e.amt);
+        const cap = age >= x.legal ? P.ceiling * exP / 100 * x.m.exemptAlloc / 100 : 0;
+        const exUsed = Math.min(q, cap);
+        ent.forEach((e) => { e.tb = e.mode === "qualified" ? e.amt * (q > 0 ? 1 - exUsed / q : 1) : e.mode === "brackets" ? e.amt : 0; });
+        const baseT = sumBy(ent, (e) => e.tb);
+        const bt = Math.max(0, bracketTax(baseT) - x.m.points * P.credit);
+        ent.forEach((e) => {
+          let t = baseT > 0 ? bt * e.tb / baseT : 0;
+          if (e.mode === "flat") t += e.amt * (e.flat || 0) / 100;
+          if (e.cat === "ann"){ annG += e.amt; annT += t; } else { othG += e.amt; othT += t; }
+        });
+      });
+      const pAge = ageAt(pri, idx);
+      let spend = target * phasePct(pAge) / 100;
+      c.spend.items.forEach((it) => { const f = it.from != null ? it.from : -1; if (pAge >= f && (it.to == null || pAge < it.to)) spend += it.amount; });
+      const gross = annG + btl + othG, tax = annT + othT, net = gross - tax, gap = spend - net;
+      pool -= gap;
+      row.ann += annG; row.annNet += annG - annT; row.btl += btl; row.oth += othG; row.othNet += othG - othT;
+      row.tax += tax; row.gross += gross; row.net += net; row.spend += spend;
+      let funded = Math.max(gap, 0);
+      if (gap < 0) row.save += -gap;
+      if (pool < 0){
+        const s = -pool; shortTot += s; row.short += s; funded = Math.max(0, funded - s); pool = 0;
+        if (depIdx == null) depIdx = idx;
+      }
+      row.draw += funded;
+      if (idx < drawIdx + 12){ fy.n++; fy.net += net; fy.spend += spend; fy.gross += gross; fy.tax += tax; fy.ann += annG; fy.btl += btl; fy.oth += othG; }
+    }
+    if (!merged || pool > 0) pool *= 1 + poolR;
+    row.pen = sumBy(prods, (x) => x.bal);
+    row.liq = pool + (merged ? 0 : sumBy(liq, (l) => l.bal));
+    row.prop = sumBy(props, (p) => p.val);
+    row.total = row.pen + row.liq + row.prop;
+  }
+  const f = fy.n ? { net: fy.net / fy.n, spend: fy.spend / fy.n, gross: fy.gross / fy.n, tax: fy.tax / fy.n, gap: (fy.spend - fy.net) / fy.n, ann: fy.ann / fy.n, btl: fy.btl / fy.n, oth: fy.oth / fy.n } : null;
+  const last = rows[rows.length - 1];
+  return {
+    rows, mem, pri, start, end, drawIdx, depIdx, depAge: depIdx != null ? ageAt(pri, depIdx) : null, horizon,
+    liqAtDraw, init, fy: f, short: shortTot, endTotal: last ? last.total : 0, endLiq: last ? last.liq : 0,
+    prods: prods.map((x) => ({ id: x.p.id, o: x.o, cap: x.cap, ann: x.ann, lump: x.lump, paid: x.paid, payIdx: x.payIdx, payAge: x.paid ? ageAt(x.o, x.payIdx) : null, coef: x.coef })),
+    capPension: sumBy(prods, (x) => x.cap), annuity: sumBy(prods, (x) => x.ann), lumps: sumBy(prods, (x) => x.lump)
+  };
+}
+/* Highest monthly base spending (today's money) that keeps liquid capital above zero to the horizon. */
+function sustainable(c, ov){
+  const base = Object.assign({}, ov || {}, { spendPct: 0 });
+  const ok = (t) => simulate(c, Object.assign({}, base, { target: t })).depIdx == null;
+  if (!ok(0)) return 0;
+  let lo = 0, hi = Math.max(20000, (c.spend.target || 0) * 2);
+  for (let g = 0; g < 8 && ok(hi); g++){ lo = hi; hi *= 2; }
+  for (let i = 0; i < 22 && hi - lo > 20; i++){ const mid = (lo + hi) / 2; if (ok(mid)) lo = mid; else hi = mid; }
+  return lo;
+}
+function scenOv(s){ return s ? { retP: s.retP, retS: s.retS, retDelta: s.retDelta, spendPct: s.spendPct, extraSave: s.extraSave, horizon: s.horizon } : {}; }
+
+/* ================= modal + forms ================= */
+function modal(title, content, buttons){
+  const root = $("modal");
+  const prev = document.activeElement;
+  let primary = null;
+  const close = () => { ov.remove(); if (prev && prev.isConnected) prev.focus(); };
+  const act = h("div", { class: "dact" });
+  buttons.forEach((b) => {
+    if (b.spacer){ act.appendChild(h("span", { class: "sp" })); return; }
+    const btn = h("button", { type: "button", class: b.cls || "", text: b.text, onclick: () => b.fn(close, btn) });
+    if (b.cls === "primary") primary = b;
+    act.appendChild(btn);
+  });
+  const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", "aria-label": title }, h("h3", { text: title }), content, act);
+  const ov = h("div", { class: "ov", onclick: (e) => { if (e.target === ov) close(); } }, dlg);
+  ov.addEventListener("keydown", (e) => {
+    if (e.key === "Escape"){ e.preventDefault(); close(); }
+    else if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type === "text" && primary){ e.preventDefault(); primary.fn(close); }
+  });
+  root.appendChild(ov);
+  const first = dlg.querySelector("input,select,textarea,button");
+  if (first) first.focus();
+  return close;
+}
+/* field types: text, num, age, ym, select, combo, check, sec (section title). num/age with opt:true return null when empty. */
+function openForm(o){
+  const vals = o.values || {};
+  const get = {};
+  const grid = h("div", { class: "fgrid" });
+  o.fields.forEach((f, n) => {
+    if (f.t === "sec"){ grid.appendChild(h("div", { class: "fsec", text: f.l })); return; }
+    const id = "fld-" + f.k;
+    const wrap = h("label", { class: "ff" + (f.full ? " full" : "") });
+    if (f.t === "check"){
+      const c = h("input", { type: "checkbox", id }); c.checked = !!vals[f.k];
+      wrap.classList.add("chk"); wrap.append(c, h("span", { text: f.l }));
+      get[f.k] = () => c.checked;
+    } else {
+      wrap.appendChild(h("span", { class: "fl", text: f.l }));
+      if (f.t === "select"){
+        const sel = h("select", { id });
+        f.opts.forEach((op) => sel.appendChild(h("option", { value: op[0], text: op[1] })));
+        sel.value = vals[f.k] != null ? String(vals[f.k]) : f.opts[0][0];
+        get[f.k] = () => sel.value; wrap.appendChild(sel);
+      } else if (f.t === "combo"){
+        const sel = h("select", { id });
+        f.opts.forEach((x) => sel.appendChild(h("option", { value: x, text: x })));
+        sel.appendChild(h("option", { value: "__other", text: "אחר (הקלד שם)" }));
+        const txt = h("input", { type: "text", maxlength: 40, placeholder: "הקלד שם", "aria-label": f.l });
+        const cur = vals[f.k] || "";
+        if (cur && f.opts.indexOf(cur) < 0){ sel.value = "__other"; txt.value = cur; } else sel.value = cur || f.opts[0];
+        const sync = () => { txt.hidden = sel.value !== "__other"; };
+        sel.addEventListener("change", () => { sync(); if (!txt.hidden) txt.focus(); });
+        sync();
+        get[f.k] = () => (sel.value === "__other" ? txt.value.trim() : sel.value);
+        wrap.append(sel, txt);
+      } else {
+        const isNum = f.t === "num" || f.t === "age";
+        const inp = h("input", { type: "text", id, maxlength: isNum ? 20 : (f.len || 60), autocomplete: "off", inputmode: isNum ? "decimal" : "text", placeholder: f.ph || (f.t === "ym" ? "חודש/שנה, למשל 03/1968" : "") });
+        if (isNum || f.t === "ym") inp.classList.add("ltr");
+        const v = vals[f.k];
+        inp.value = f.t === "ym" ? ymShow(v) : v == null || (isNum && v === 0 && !f.zero) ? "" : String(v);
+        get[f.k] = () => inp.value; wrap.appendChild(inp);
+      }
+      if (f.hint) wrap.appendChild(h("span", { class: "fh", text: f.hint }));
+    }
+    grid.appendChild(wrap);
+  });
+  const errBox = h("div", { class: "ferr", role: "alert" });
+  const content = h("div", null, o.intro ? h("p", { class: "note", style: "margin-bottom:12px", text: o.intro }) : null, grid, errBox);
+  let delArmed = false;
+  const buttons = [
+    { text: o.saveLabel || "שמור", cls: "primary", fn: (close) => {
+      const out = {};
+      for (const f of o.fields){
+        if (f.t === "sec") continue;
+        let v = get[f.k]();
+        if (f.t === "num" || f.t === "age"){
+          if (String(v).trim() === ""){ if (f.req){ errBox.textContent = "חסר ערך בשדה: " + f.l; return; } v = f.opt ? null : 0; }
+          else {
+            const n = parseNum(v);
+            if (n == null || (!f.neg && n < 0)){ errBox.textContent = "ערך לא תקין בשדה: " + f.l; return; }
+            if ((f.min != null && n < f.min) || (f.max != null && n > f.max)){ errBox.textContent = "הערך בשדה \"" + f.l + "\" צריך להיות בין " + f.min + " ל-" + f.max; return; }
+            v = n;
+          }
+        } else if (f.t === "ym"){
+          if (String(v).trim() === ""){ if (f.req){ errBox.textContent = "חסר ערך בשדה: " + f.l; return; } v = null; }
+          else { const p = parseYM(v); if (!p){ errBox.textContent = "תאריך לא תקין בשדה: " + f.l + " (חודש/שנה)"; return; } v = p; }
+        } else if (f.t === "text" || f.t === "combo"){
+          v = String(v).trim();
+          if (f.req && !v){ errBox.textContent = "חסר ערך בשדה: " + f.l; return; }
+        }
+        out[f.k] = v;
+      }
+      if (o.validate){ const m = o.validate(out); if (m){ errBox.textContent = m; return; } }
+      close(); o.onSave(out);
+    } },
+    { text: "ביטול", fn: (close) => close() }
+  ];
+  if (o.onDelete){
+    buttons.push({ spacer: true });
+    buttons.push({ text: o.deleteLabel || "מחק", cls: "danger", fn: (close, btn) => {
+      if (!delArmed){ delArmed = true; btn.textContent = "לחצו שוב לאישור"; return; }
+      close(); o.onDelete();
+    } });
+  }
+  modal(o.title, content, buttons);
+}
+function openConfirm(title, text, label, fn){
+  modal(title, h("p", { class: "note", style: "font-size:15px;color:var(--ink)", text }), [
+    { text: label, cls: "danger", fn: (close) => { close(); fn(); } },
+    { text: "ביטול", fn: (close) => close() }
+  ]);
+}
+const ownerOpts = (c) => c.members.map((m, i) => [m.id, m.name || (i === 0 ? "לקוח ראשי" : "בן/בת זוג")]);
+const objOpts = (map) => Object.keys(map).map((k) => [k, map[k]]);
+
+/* ================= forms ================= */
+function newClientForm(){
+  openForm({
+    title: "לקוח חדש", saveLabel: "צור תיק",
+    intro: "הפרטים הבסיסיים מספיקים כדי להתחיל. חיסכון, הכנסות והוצאות מוסיפים אחר כך בלשוניות.",
+    fields: [
+      { k: "name", t: "text", l: "שם התיק (לקוח או משק בית)", req: true, full: true, ph: "למשל: משפחת כהן" },
+      { k: "type", t: "select", l: "סוג לקוח", opts: objOpts(TYPES) },
+      { k: "target", t: "num", l: "יעד הוצאות חודשי בפרישה", hint: "במחירי היום; אפשר לעדכן אחר כך" },
+      { t: "sec", l: "לקוח ראשי" },
+      { k: "pName", t: "text", l: "שם פרטי" },
+      { k: "pGender", t: "select", l: "מגדר", opts: [["m", "גבר"], ["f", "אישה"]] },
+      { k: "pBirth", t: "ym", l: "חודש ושנת לידה", req: true },
+      { t: "sec", l: "בן/בת זוג (לא חובה)" },
+      { k: "sName", t: "text", l: "שם פרטי" },
+      { k: "sGender", t: "select", l: "מגדר", opts: [["f", "אישה"], ["m", "גבר"]] },
+      { k: "sBirth", t: "ym", l: "חודש ושנת לידה", hint: "משאירים ריק אם אין" }
+    ],
+    onSave: (o) => {
+      const c = newClient();
+      c.name = o.name; c.type = o.type; c.spend.target = o.target; c.created = new Date().toISOString();
+      const p = c.members[0]; p.name = o.pName; p.gender = o.pGender; p.birth = o.pBirth; p.points = o.pGender === "f" ? 2.75 : 2.25;
+      if (o.sBirth){ const s = newMember(o.sGender); s.name = o.sName; s.birth = o.sBirth; c.members.push(s); }
+      if (o.type === "retiree" || o.type === "retself"){
+        const now = nowIdx();
+        c.members.forEach((m) => { const age = (now - bIdx(m.birth)) / 12; if (age < legalAge(m)){ m.retireMode = "custom"; m.retireAge = Math.floor(age * 12) / 12; } });
+      }
+      state.clients.unshift(c); ui.cid = c.id; ui.tab = "overview"; saveUI(); commit(c); window.scrollTo(0, 0);
+    }
+  });
+}
+function clientForm(c){
+  openForm({
+    title: "פרטי התיק", values: c,
+    fields: [
+      { k: "name", t: "text", l: "שם התיק", req: true, full: true },
+      { k: "type", t: "select", l: "סוג לקוח", opts: objOpts(TYPES) },
+      { k: "currentNet", t: "num", l: "הכנסה נטו חודשית של משק הבית היום", hint: "לחישוב שיעור התחלופה; לא חובה" },
+      { k: "notes", t: "text", l: "הערות", full: true, len: 500 }
+    ],
+    onSave: (o) => { Object.assign(c, o); commit(c); },
+    deleteLabel: "מחק תיק",
+    onDelete: () => { state.clients = state.clients.filter((x) => x !== c); ui.cid = null; saveUI(); save(); render(); }
+  });
+}
+function memberForm(c, m){
+  const isNew = !m;
+  const v = m || newMember(c.members[0].gender === "m" ? "f" : "m");
+  openForm({
+    title: isNew ? "הוספת בן/בת זוג" : "עריכת " + (m.name || "פרטים"), values: v,
+    fields: [
+      { k: "name", t: "text", l: "שם פרטי" },
+      { k: "gender", t: "select", l: "מגדר", opts: [["m", "גבר"], ["f", "אישה"]] },
+      { k: "birth", t: "ym", l: "חודש ושנת לידה", req: true },
+      { k: "retireMode", t: "select", l: "גיל פרישה בתכנון", opts: [["legal", "לפי גיל הפרישה החוקי"], ["custom", "גיל אחר (מוקדם או מאוחר)"]] },
+      { k: "retireAge", t: "age", l: "גיל פרישה מתוכנן", opt: true, min: 40, max: 85, hint: "רק אם נבחר גיל אחר. אפשר שברים: 64.5 = 64 ו-6 חודשים" },
+      { k: "points", t: "num", l: "נקודות זיכוי במס", hint: "ברירת מחדל: גבר 2.25, אישה 2.75", zero: true },
+      { k: "exemptAlloc", t: "num", l: "חלק מהפטור לקצבה מזכה שמוקצה לקצבה (%)", min: 0, max: 100, zero: true, hint: "100% אם לא נמשכו מענקים פטורים (נוסחת השילוב)" }
+    ],
+    validate: (o) => (o.retireMode === "custom" && o.retireAge == null ? "בחרתם גיל פרישה אחר: הזינו גיל." : ""),
+    onSave: (o) => { if (isNew){ const n = Object.assign(v, o); c.members.push(n); } else Object.assign(m, o); commit(c); },
+    deleteLabel: "הסר בן/בת זוג",
+    onDelete: isNew || c.members[0] === m ? null : () => {
+      c.members = c.members.filter((x) => x !== m);
+      const id = m.id, keep = (x) => x.owner !== id;
+      c.products = c.products.filter(keep); c.incomes = c.incomes.filter(keep); c.assets = c.assets.filter(keep);
+      commit(c);
+    }
+  });
+}
+function assumeForm(c){
+  openForm({
+    title: "הנחות התחזית", values: c.assume,
+    intro: "כל הסכומים במחירי היום. התשואות ריאליות (מעל המדד), לפני דמי ניהול מצבירה שמוזנים לכל מוצר.",
+    fields: [
+      { k: "horizon", t: "age", l: "טווח תכנון: עד גיל (לקוח ראשי)", req: true, min: 60, max: 110 },
+      { k: "retPension", t: "num", l: "תשואה ריאלית שנתית בחיסכון הפנסיוני (%)", neg: true, zero: true },
+      { k: "retLiquid", t: "num", l: "תשואה ריאלית שנתית בהון הנזיל (%)", neg: true, zero: true },
+      { k: "coef", t: "num", l: "מקדם המרה ברירת מחדל", req: true, min: 50, max: 400, hint: "משמש למוצר שלא הוזן לו מקדם" }
+    ],
+    onSave: (o) => { Object.assign(c.assume, o); commit(c); }
+  });
+}
+function productForm(c, p){
+  const isNew = !p;
+  const v = p || { owner: c.members[0].id, product: PEN_PRODUCT[0], provider: PROV_LIST[0], balance: 0, deposit: 0, feeDep: 0, feeBal: 0, ret: null, payout: "auto", annuityPct: 100, payoutAge: null, depositUntil: null, coef: null };
+  openForm({
+    title: isNew ? "הוספת מוצר פנסיוני" : "עריכת מוצר פנסיוני", values: v,
+    intro: "הנתונים מדוח המסלקה הפנסיונית או מהדוח השנתי. שדות ריקים מקבלים את ברירות המחדל של התיק.",
+    fields: [
+      { k: "owner", t: "select", l: "שייך ל", opts: ownerOpts(c) },
+      { k: "product", t: "combo", l: "סוג המוצר", opts: PEN_PRODUCT, req: true },
+      { k: "provider", t: "combo", l: "גוף מוסדי", opts: PROV_LIST, req: true },
+      { k: "balance", t: "num", l: "צבירה היום" },
+      { k: "deposit", t: "num", l: "הפקדה חודשית (עובד + מעסיק)" },
+      { k: "feeDep", t: "num", l: "דמי ניהול מהפקדה (%)", zero: true },
+      { k: "feeBal", t: "num", l: "דמי ניהול מצבירה (%)", zero: true },
+      { k: "ret", t: "num", l: "תשואה ריאלית (%)", opt: true, neg: true, zero: true, hint: "ריק = " + pct(c.assume.retPension) },
+      { k: "payout", t: "select", l: "אופן מימוש", opts: objOpts(PAYOUT), hint: "השתלמות וגמל להשקעה: הון. קרן פנסיה וביטוח מנהלים: קצבה" },
+      { k: "annuityPct", t: "num", l: "חלק לקצבה במימוש משולב (%)", min: 0, max: 100, zero: true },
+      { k: "payoutAge", t: "age", l: "גיל מימוש", opt: true, min: 40, max: 90, hint: "ריק = גיל הפרישה בתכנון" },
+      { k: "depositUntil", t: "age", l: "הפקדות עד גיל", opt: true, min: 20, max: 90, hint: "ריק = עד הפרישה" },
+      { k: "coef", t: "num", l: "מקדם המרה", opt: true, min: 50, max: 400, hint: "ריק = " + c.assume.coef + ". במקדם מובטח מזינים אותו" }
+    ],
+    onSave: (o) => { if (isNew) c.products.push(Object.assign({ id: uid() }, o)); else Object.assign(p, o); commit(c); },
+    onDelete: isNew ? null : () => { c.products = c.products.filter((x) => x !== p); commit(c); }
+  });
+}
+function btlForm(c, inc, ownerId){
+  const isNew = !inc;
+  const v = inc || { owner: ownerId || c.members[0].id, kind: "btl", from: null, years: 35, spouseAdd: false };
+  openForm({
+    title: isNew ? "קצבת אזרח ותיק (ביטוח לאומי)" : "עריכת קצבת ביטוח לאומי", values: v,
+    intro: "הסכום מחושב לפי הפרמטרים של " + state.params.year + ": קצבה בסיסית, תוספת ותק (2% לכל שנת ביטוח מעבר ל-10, עד 50%), תוספת דחייה (5% לשנה עד גיל 70), וקצבה מוגדלת מגיל 80.",
+    fields: [
+      { k: "owner", t: "select", l: "מקבל/ת הקצבה", opts: ownerOpts(c) },
+      { k: "from", t: "age", l: "מגיל", opt: true, min: 60, max: 70, hint: "ריק = גיל הפרישה החוקי" },
+      { k: "years", t: "num", l: "שנות ביטוח צפויות", zero: true, min: 0, max: 60 },
+      { k: "spouseAdd", t: "check", l: "תוספת עבור בן/בת זוג שאינו/ה מקבל/ת קצבה משלו/ה", full: true }
+    ],
+    onSave: (o) => { if (isNew) c.incomes.push(Object.assign({ id: uid(), kind: "btl", label: "ביטוח לאומי", amount: 0, to: null, tax: "exempt", flat: 0 }, o)); else Object.assign(inc, o); commit(c); },
+    onDelete: isNew ? null : () => { c.incomes = c.incomes.filter((x) => x !== inc); commit(c); }
+  });
+}
+function incomeForm(c, inc){
+  const isNew = !inc;
+  const m0 = memInfo(c)[0];
+  const v = inc || { owner: c.members[0].id, kind: "work", label: "", amount: 0, from: Math.round(m0.ret), to: null, tax: "auto", flat: 10 };
+  openForm({
+    title: isNew ? "הוספת הכנסה בפרישה" : "עריכת הכנסה", values: v,
+    fields: [
+      { k: "owner", t: "select", l: "שייך ל", opts: ownerOpts(c) },
+      { k: "kind", t: "select", l: "סוג הכנסה", opts: objOpts(INC_KIND) },
+      { k: "label", t: "text", l: "תיאור", req: true, full: true, ph: "למשל: ייעוץ בהיקף חלקי" },
+      { k: "amount", t: "num", l: "סכום חודשי ברוטו (מחירי היום)", req: true },
+      { k: "from", t: "age", l: "מגיל", req: true, min: 0, max: 110, zero: true, hint: "גיל של בעל ההכנסה" },
+      { k: "to", t: "age", l: "עד גיל", opt: true, min: 0, max: 120, hint: "ריק = לכל החיים" },
+      { k: "tax", t: "select", l: "מיסוי", opts: objOpts(TAX_MODE), hint: "אוטומטי: עבודה לפי מדרגות, שכר דירה 10%, קצבאות כקצבה מזכה" },
+      { k: "flat", t: "num", l: "שיעור מס קבוע (%)", zero: true, min: 0, max: 60 }
+    ],
+    validate: (o) => (o.to != null && o.to <= o.from ? "גיל הסיום צריך להיות אחרי גיל ההתחלה." : ""),
+    onSave: (o) => { if (isNew) c.incomes.push(Object.assign({ id: uid(), years: 0, spouseAdd: false }, o)); else Object.assign(inc, o); commit(c); },
+    onDelete: isNew ? null : () => { c.incomes = c.incomes.filter((x) => x !== inc); commit(c); }
+  });
+}
+function targetForm(c){
+  openForm({
+    title: "יעד הוצאות בפרישה", values: { target: c.spend.target },
+    intro: "ההוצאה החודשית הבסיסית של משק הבית בפרישה, במחירי היום. שלבי החיים מגדילים או מקטינים אותה לפי גיל.",
+    fields: [{ k: "target", t: "num", l: "יעד הוצאות חודשי", req: true, full: true }],
+    onSave: (o) => { c.spend.target = o.target; commit(c); }
+  });
+}
+function spendItemForm(c, it){
+  const isNew = !it;
+  const v = it || { label: "", amount: 0, from: null, to: null };
+  openForm({
+    title: isNew ? "הוצאה קבועה נוספת" : "עריכת הוצאה קבועה", values: v,
+    intro: "הוצאה שמתווספת ליעד בטווח גילים מסוים, למשל החזר משכנתא או ביטוח סיעודי. הגילים של הלקוח הראשי.",
+    fields: [
+      { k: "label", t: "text", l: "תיאור", req: true, full: true },
+      { k: "amount", t: "num", l: "סכום חודשי", req: true },
+      { k: "from", t: "age", l: "מגיל", opt: true, min: 0, max: 120, hint: "ריק = מתחילת הפרישה" },
+      { k: "to", t: "age", l: "עד גיל", opt: true, min: 0, max: 120, hint: "ריק = לכל החיים" }
+    ],
+    onSave: (o) => { if (isNew) c.spend.items.push(Object.assign({ id: uid() }, o)); else Object.assign(it, o); commit(c); },
+    onDelete: isNew ? null : () => { c.spend.items = c.spend.items.filter((x) => x !== it); commit(c); }
+  });
+}
+function eventForm(c, ev){
+  const isNew = !ev;
+  const v = ev || { label: "", age: 70, amount: 0, kind: "out" };
+  openForm({
+    title: isNew ? "אירוע חד-פעמי" : "עריכת אירוע", values: v,
+    intro: "הוצאה או תקבול חד-פעמיים לפי גיל הלקוח הראשי: עזרה לילדים, החלפת רכב, שיפוץ, ירושה צפויה.",
+    fields: [
+      { k: "label", t: "text", l: "תיאור", req: true, full: true },
+      { k: "kind", t: "select", l: "סוג", opts: [["out", "הוצאה"], ["in", "תקבול"]] },
+      { k: "age", t: "age", l: "בגיל", req: true, min: 0, max: 120 },
+      { k: "amount", t: "num", l: "סכום (מחירי היום)", req: true }
+    ],
+    onSave: (o) => { if (isNew) c.spend.events.push(Object.assign({ id: uid() }, o)); else Object.assign(ev, o); commit(c); },
+    onDelete: isNew ? null : () => { c.spend.events = c.spend.events.filter((x) => x !== ev); commit(c); }
+  });
+}
+function assetForm(c, a, kind){
+  const isNew = !a;
+  kind = a ? a.kind : kind;
+  const v = a || { owner: c.members[0].id, kind, label: "", value: 0, contrib: 0, contribUntil: null, ret: null, sellAge: null };
+  const liquid = kind === "liquid";
+  openForm({
+    title: (isNew ? "הוספת " : "עריכת ") + (liquid ? "הון נזיל" : "נכס"), values: v,
+    intro: liquid ? "תיקי השקעות, פיקדונות, עו״ש וכל כסף זמין. בפרישה הכול מתאחד לקופה אחת שממנה מממנים את הפער." : "נדל״ן או נכס אחר. אם מוזן גיל מכירה, השווי עובר להון הנזיל באותו גיל. הכנסת שכירות מזינים בלשונית ההכנסות.",
+    fields: liquid ? [
+      { k: "owner", t: "select", l: "שייך ל", opts: ownerOpts(c) },
+      { k: "label", t: "text", l: "תיאור", req: true, ph: "למשל: תיק השקעות" },
+      { k: "value", t: "num", l: "שווי היום" },
+      { k: "contrib", t: "num", l: "הפקדה חודשית עד הפרישה" },
+      { k: "contribUntil", t: "age", l: "הפקדות עד גיל", opt: true, min: 20, max: 90, hint: "ריק = עד הפרישה" },
+      { k: "ret", t: "num", l: "תשואה ריאלית (%)", opt: true, neg: true, zero: true, hint: "ריק = " + pct(c.assume.retLiquid) }
+    ] : [
+      { k: "owner", t: "select", l: "שייך ל", opts: ownerOpts(c) },
+      { k: "label", t: "text", l: "תיאור", req: true, ph: "למשל: דירה להשקעה" },
+      { k: "value", t: "num", l: "שווי היום (הערכה)" },
+      { k: "ret", t: "num", l: "שינוי ריאלי שנתי בשווי (%)", opt: true, neg: true, zero: true, hint: "ריק = 0%" },
+      { k: "sellAge", t: "age", l: "גיל מכירה מתוכנן", opt: true, min: 20, max: 120, hint: "ריק = לא נמכר (נספר בהון הכולל בלבד)" }
+    ],
+    onSave: (o) => { o.kind = kind; if (isNew) c.assets.push(Object.assign({ id: uid(), contrib: 0, contribUntil: null, sellAge: null }, o)); else Object.assign(a, o); commit(c); },
+    onDelete: isNew ? null : () => { c.assets = c.assets.filter((x) => x !== a); commit(c); }
+  });
+}
+function scenForm(c, s){
+  const isNew = !s;
+  const v = s || { name: "", retP: null, retS: null, retDelta: 0, spendPct: 0, extraSave: 0, horizon: null };
+  const fields = [
+    { k: "name", t: "text", l: "שם התרחיש", req: true, full: true },
+    { k: "retP", t: "age", l: "גיל פרישה: " + (c.members[0].name || "לקוח ראשי"), opt: true, min: 40, max: 85, hint: "ריק = כמו בבסיס" }
+  ];
+  if (c.members[1]) fields.push({ k: "retS", t: "age", l: "גיל פרישה: " + (c.members[1].name || "בן/בת זוג"), opt: true, min: 40, max: 85, hint: "ריק = כמו בבסיס" });
+  fields.push(
+    { k: "retDelta", t: "num", l: "שינוי בתשואה (נקודות אחוז)", neg: true, zero: true, hint: "למשל ‎-1 לתשואה נמוכה יותר בכל האפיקים" },
+    { k: "spendPct", t: "num", l: "שינוי בהוצאות (%)", neg: true, zero: true },
+    { k: "extraSave", t: "num", l: "חיסכון חודשי נוסף עד הפרישה", hint: "מצטרף להון הנזיל" },
+    { k: "horizon", t: "age", l: "טווח תכנון: עד גיל", opt: true, min: 60, max: 110, hint: "ריק = " + c.assume.horizon }
+  );
+  openForm({
+    title: isNew ? "תרחיש חדש" : "עריכת תרחיש", values: v, fields,
+    onSave: (o) => { if (isNew) c.scenarios.push(Object.assign({ id: uid() }, o)); else Object.assign(s, o); commit(c); },
+    onDelete: isNew ? null : () => { c.scenarios = c.scenarios.filter((x) => x !== s); commit(c); }
+  });
+}
+function paramsForm(){
+  const P = state.params;
+  const brText = P.brackets.map((b) => (b[0] == null ? "מעל" : b[0]) + ":" + b[1]).join(", ");
+  openForm({
+    title: "פרמטרים כלליים (" + P.year + ")",
+    intro: "ערכים חודשיים שחלים על כל התיקים. מעדכנים בתחילת כל שנת מס. כיוון שהתחזית במחירי היום, המדרגות והקצבאות מניחות הצמדה למדד.",
+    values: { year: P.year, brackets: brText, credit: P.credit, ceiling: P.ceiling, exemptNow: P.exemptNow, exempt2028: P.exempt2028, btlBase: P.btlBase, btlBase80: P.btlBase80, btlSpouse: P.btlSpouse },
+    fields: [
+      { k: "year", t: "num", l: "שנת הפרמטרים", min: 2020, max: 2100 },
+      { t: "sec", l: "מס הכנסה" },
+      { k: "brackets", t: "text", l: "מדרגות מס חודשיות (תקרה:שיעור)", full: true, len: 300, hint: "מופרדות בפסיקים; המדרגה האחרונה \"מעל:שיעור\"" },
+      { k: "credit", t: "num", l: "שווי נקודת זיכוי לחודש" },
+      { k: "ceiling", t: "num", l: "תקרת קצבה מזכה לחודש" },
+      { k: "exemptNow", t: "num", l: "שיעור פטור לקצבה מזכה עד 2027 (%)", zero: true, min: 0, max: 100 },
+      { k: "exempt2028", t: "num", l: "שיעור פטור מ-2028 (%)", zero: true, min: 0, max: 100 },
+      { t: "sec", l: "ביטוח לאומי: קצבת אזרח ותיק" },
+      { k: "btlBase", t: "num", l: "קצבה בסיסית ליחיד" },
+      { k: "btlBase80", t: "num", l: "קצבה בסיסית מגיל 80" },
+      { k: "btlSpouse", t: "num", l: "תוספת בן/בת זוג" }
+    ],
+    validate: (o) => (parseBrackets(o.brackets) ? "" : "לא הצלחתי לקרוא את המדרגות. דוגמה: 7010:10, 10060:14, מעל:50"),
+    onSave: (o) => { const b = parseBrackets(o.brackets); delete o.brackets; Object.assign(state.params, o); state.params.brackets = b; save(); render(); }
+  });
+  const footer = h("div", { class: "dact", style: "margin-top:-4px" }, h("button", { type: "button", class: "ghost", text: "החזר לערכי ברירת המחדל (2026)", onclick: () => { state.params = DEF_PARAMS(); save(); document.querySelector(".ov").remove(); render(); paramsForm(); } }));
+  const dlg = document.querySelector(".dlg"); if (dlg) dlg.appendChild(footer);
+}
+function parseBrackets(s){
+  const parts = String(s).split(/[,،;]/).map((x) => x.trim()).filter(Boolean);
+  if (!parts.length) return null;
+  const out = []; let prev = 0;
+  for (let i = 0; i < parts.length; i++){
+    const m = parts[i].split(":"); if (m.length !== 2) return null;
+    const rate = parseNum(m[1]); if (rate == null || rate < 0 || rate > 100) return null;
+    const last = i === parts.length - 1;
+    if (last){ out.push([null, rate]); break; }
+    const cap = parseNum(m[0]); if (cap == null || cap <= prev) return null;
+    out.push([cap, rate]); prev = cap;
+  }
+  return out;
+}
+function copyText(text, stat){
+  const done = (ok) => { if (stat) stat.textContent = ok ? "הועתק" : "ההעתקה נחסמה. סמנו והעתיקו ידנית."; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+  else done(false);
+}
+function backupModal(){
+  const out = h("textarea", { readonly: "", "aria-label": "גיבוי הנתונים", style: "min-height:90px" });
+  out.value = JSON.stringify(state);
+  const stat = h("span", { class: "note" });
+  const inp = h("textarea", { "aria-label": "הדביקו כאן גיבוי לשחזור", placeholder: "הדביקו כאן טקסט גיבוי כדי לשחזר", style: "min-height:90px" });
+  const err = h("div", { class: "ferr", role: "alert" });
+  let resetArmed = false;
+  const content = h("div", { style: "display:flex;flex-direction:column;gap:10px" },
+    h("p", { class: "note", text: "כל התיקים נשמרים רק בדפדפן הזה. כדי לעבור למחשב אחר או לא לאבד אותם, העתיקו את הגיבוי ושמרו אותו במקום מאובטח (הוא כולל נתוני לקוחות)." }),
+    out, h("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap" }, h("button", { type: "button", text: "העתק גיבוי", onclick: () => { out.select(); copyText(out.value, stat); } }), stat),
+    h("p", { class: "note", style: "margin-top:8px", text: "שחזור מגיבוי (מחליף את כל הנתונים הקיימים):" }), inp, err);
+  modal("גיבוי ושחזור", content, [
+    { text: "שחזר מהטקסט", cls: "primary", fn: (close) => {
+      let o; try { o = JSON.parse(inp.value.trim()); } catch (e) { err.textContent = "הטקסט אינו גיבוי תקין."; return; }
+      if (!o || typeof o !== "object" || !Array.isArray(o.clients)){ err.textContent = "הטקסט אינו גיבוי של מערכת תכנון הפרישה."; return; }
+      state = normalize(o); ui.cid = null; saveUI(); close(); save(); render();
+    } },
+    { text: "סגור", fn: (close) => close() },
+    { spacer: true },
+    { text: "מחק את כל הנתונים", cls: "danger", fn: (close, btn) => {
+      if (!resetArmed){ resetArmed = true; btn.textContent = "לחצו שוב: כל התיקים יימחקו"; return; }
+      state = blank(); ui.cid = null; saveUI(); close(); save(); render();
+    } }
+  ]);
+}
+
+/* ================= sample clients ================= */
+function sampleClients(){
+  const a = normClient({
+    id: uid(), name: "משפחת לוי", type: "self", sample: true, currentNet: 34000, created: new Date().toISOString(),
+    members: [
+      { id: "m1", name: "דני", gender: "m", birth: "1968-03", retireMode: "legal", points: 2.25, exemptAlloc: 100 },
+      { id: "m2", name: "מיכל", gender: "f", birth: "1970-08", retireMode: "legal", points: 2.75, exemptAlloc: 100 }
+    ],
+    assume: { horizon: 95, retPension: 3.5, retLiquid: 3, coef: 200 },
+    products: [
+      { owner: "m1", product: "קרן פנסיה", provider: "מגדל", balance: 640000, deposit: 2400, feeDep: 1.5, feeBal: 0.2, payout: "auto", coef: 198 },
+      { owner: "m1", product: "קרן השתלמות", provider: "אלטשולר שחם", balance: 215000, deposit: 1500, feeDep: 0, feeBal: 0.6, payout: "auto" },
+      { owner: "m1", product: "גמל להשקעה", provider: "מור", balance: 140000, deposit: 1000, feeDep: 0, feeBal: 0.6, payout: "auto" },
+      { owner: "m2", product: "קרן פנסיה", provider: "הראל", balance: 560000, deposit: 2950, feeDep: 1, feeBal: 0.15, payout: "auto", coef: 212 },
+      { owner: "m2", product: "קרן השתלמות", provider: "ילין לפידות", balance: 165000, deposit: 1650, feeDep: 0, feeBal: 0.5, payout: "auto" },
+      { owner: "m2", product: "ביטוח מנהלים", provider: "כלל", balance: 185000, deposit: 0, feeDep: 0, feeBal: 1.05, payout: "auto", coef: 168 }
+    ],
+    incomes: [
+      { owner: "m1", kind: "btl", label: "ביטוח לאומי", years: 42 },
+      { owner: "m2", kind: "btl", label: "ביטוח לאומי", years: 38 },
+      { owner: "m1", kind: "rent", label: "שכר דירה – דירה בחיפה", amount: 4800, from: 0, to: 85, tax: "auto", flat: 10 },
+      { owner: "m1", kind: "work", label: "ייעוץ בהיקף חלקי", amount: 6000, from: 67, to: 70, tax: "auto" }
+    ],
+    spend: {
+      target: 22000,
+      phases: [{ from: null, pct: 100 }, { from: 75, pct: 90 }, { from: 85, pct: 85 }],
+      items: [{ label: "ביטוח בריאות וסיעודי", amount: 650, from: null, to: null }],
+      events: [{ label: "עזרה לילדים ברכישת דירה", age: 62, amount: 250000, kind: "out" }, { label: "החלפת רכב", age: 70, amount: 130000, kind: "out" }]
+    },
+    assets: [
+      { owner: "m1", kind: "liquid", label: "תיק השקעות", value: 390000, contrib: 2500, ret: 4 },
+      { owner: "m2", kind: "liquid", label: "פיקדונות ועו״ש", value: 110000, contrib: 0, ret: 0.5 },
+      { owner: "m1", kind: "property", label: "דירה להשקעה בחיפה", value: 1850000, ret: 1, sellAge: 85 }
+    ],
+    scenarios: [{ name: "פרישה מוקדמת בגיל 64", retP: 64 }, { name: "תשואה נמוכה ב-1%", retDelta: -1 }, { name: "הוצאות גבוהות ב-10%", spendPct: 10 }]
+  });
+  const b = normClient({
+    id: uid(), name: "רות כהן", type: "retiree", sample: true, created: new Date().toISOString(),
+    members: [{ id: "r1", name: "רות", gender: "f", birth: "1957-11", retireMode: "legal", points: 2.75, exemptAlloc: 100 }],
+    assume: { horizon: 95, retPension: 3, retLiquid: 2.5, coef: 200 },
+    incomes: [
+      { owner: "r1", kind: "annuity", label: "קצבה מקרן פנסיה (מנורה מבטחים)", amount: 7400, from: 62, tax: "auto" },
+      { owner: "r1", kind: "btl", label: "ביטוח לאומי", years: 40 }
+    ],
+    spend: { target: 13500, phases: [{ from: null, pct: 100 }, { from: 82, pct: 90 }], items: [], events: [{ label: "שיפוץ דירה", age: 72, amount: 90000, kind: "out" }] },
+    assets: [
+      { owner: "r1", kind: "liquid", label: "תיק השקעות", value: 820000, ret: 2.5 },
+      { owner: "r1", kind: "liquid", label: "פיקדונות", value: 180000, ret: 0.5 }
+    ],
+    scenarios: [{ name: "תשואה נמוכה ב-1%", retDelta: -1 }, { name: "טווח תכנון עד 100", horizon: 100 }]
+  });
+  return [a, b];
+}
+function loadSamples(){
+  const s = sampleClients();
+  state.clients = state.clients.concat(s);
+  save(); render();
+}
+
+/* ================= charts ================= */
+function figBox(label, draw){
+  const fig = h("div", { class: "fig" });
+  const svg = svgEl("svg", { role: "img", "aria-label": label });
+  const tip = h("div", { class: "tip", hidden: true });
+  fig.append(svg, tip);
+  const ro = new ResizeObserver(() => { const W = fig.clientWidth, H = fig.clientHeight; if (W > 20) draw(svg, W, H, tip, fig); });
+  ro.observe(fig); observers.push(ro);
+  return fig;
+}
+function showTip(tip, fig, px, py, t){
+  tip.replaceChildren(h("b", { text: t.title }), ...t.rows.map((r) => h("div", { class: "r" + (r[2] ? " tot" : "") }, h("span", { text: r[0] }), h("span", { class: "num", text: r[1] }))));
+  tip.hidden = false;
+  const tw = tip.offsetWidth, th = tip.offsetHeight, fw = fig.clientWidth, fh = fig.clientHeight;
+  let left = px + 14; if (left + tw > fw) left = px - tw - 14; left = clamp(left, 0, Math.max(0, fw - tw));
+  tip.style.left = left + "px"; tip.style.top = clamp(py - th / 2, 0, Math.max(0, fh - th)) + "px";
+}
+function yAxis(svg, top, step, y, ml, W, mr){
+  for (let v = 0; v <= top + 1e-6; v += step){
+    const yy = y(v);
+    svg.appendChild(svgEl("line", { x1: ml, x2: W - mr, y1: yy, y2: yy, class: v === 0 ? "base" : "gl" }));
+    svg.appendChild(svgEl("text", { x: ml - 6, y: yy + 4, "text-anchor": "end", class: "ax" }, v === 0 ? "0" : moneyS(v)));
+  }
+}
+const INC_SERIES = [["קצבאות (נטו)", "var(--c1)"], ["ביטוח לאומי", "var(--c2)"], ["הכנסות אחרות (נטו)", "var(--c3)"], ["משיכה מההון", "var(--c4)"]];
+function incomeChart(R){
+  const data = R.rows.filter((r) => r.dm > 0).map((r) => {
+    const m = r.dm, age = Math.floor(r.ages[0] + 0.5);
+    const segs = [r.annNet / m, r.btl / m, r.othNet / m, r.draw / m, r.short / m];
+    return { age, segs, spend: r.spend / m, tip: { title: "גיל " + age + " · " + r.year, rows: [
+      [INC_SERIES[0][0], money(segs[0])], [INC_SERIES[1][0], money(segs[1])], [INC_SERIES[2][0], money(segs[2])], [INC_SERIES[3][0], money(segs[3])]
+    ].concat(segs[4] > 0 ? [["גירעון לא ממומן", money(segs[4])]] : []).concat([["מס הכנסה", money(r.tax / m)], ["הוצאות", money(r.spend / m), true]]) } };
+  });
+  return figBox("מימון ההוצאות בפרישה לפי גיל, ממוצע חודשי", (svg, W, H, tip, fig) => {
+    svg.replaceChildren();
+    const n = data.length; if (!n) return;
+    const ml = W < 520 ? 44 : 54, mr = 8, mt = 10, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
+    let mx = 1; data.forEach((d) => { mx = Math.max(mx, d.spend, d.segs.reduce((a, b) => a + b, 0)); });
+    const step = nice(mx / 4), top = Math.ceil(mx * 1.04 / step) * step;
+    const y = (v) => mt + ph * (1 - v / top);
+    yAxis(svg, top, step, y, ml, W, mr);
+    const band = pw / n, bw = Math.max(2, Math.min(26, band * 0.72));
+    const hl = svgEl("rect", { x: ml, y: mt, width: band, height: ph, class: "hl", visibility: "hidden" }); svg.appendChild(hl);
+    data.forEach((d, i) => {
+      const x0 = ml + i * band + (band - bw) / 2; let acc = 0;
+      d.segs.forEach((v, j) => {
+        if (v <= 0) return;
+        const y1 = y(acc + v), y0 = y(acc), gap = acc > 0 ? 1.5 : 0;
+        const r = svgEl("rect", { x: x0.toFixed(1), y: y1.toFixed(1), width: bw.toFixed(1), height: Math.max(0.8, y0 - y1 - gap).toFixed(1), rx: Math.min(2, bw / 4) });
+        if (j === 4) r.setAttribute("class", "shortseg"); else r.style.fill = INC_SERIES[j][1];
+        svg.appendChild(r); acc += v;
+      });
+    });
+    let dp = "";
+    data.forEach((d, i) => { const xa = ml + i * band, yy = y(d.spend).toFixed(1); dp += (i ? "L" : "M") + xa.toFixed(1) + " " + yy + " L" + (xa + band).toFixed(1) + " " + yy + " "; });
+    svg.appendChild(svgEl("path", { d: dp, class: "spendln" }));
+    const every = [1, 2, 5, 10].find((e) => e * band >= 30) || 10;
+    data.forEach((d, i) => { if (d.age % every === 0 || n <= 3) svg.appendChild(svgEl("text", { x: ml + i * band + band / 2, y: H - 8, "text-anchor": "middle", class: "ax" }, String(d.age))); });
+    const hit = svgEl("rect", { x: ml, y: mt, width: pw, height: ph, fill: "transparent" });
+    const move = (e) => {
+      const r = svg.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+      const i = clamp(Math.floor((px - ml) / band), 0, n - 1);
+      hl.setAttribute("x", ml + i * band); hl.setAttribute("visibility", "visible");
+      showTip(tip, fig, px, py, data[i].tip);
+    };
+    hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
+    hit.addEventListener("pointerleave", () => { hl.setAttribute("visibility", "hidden"); tip.hidden = true; });
+    svg.appendChild(hit);
+  });
+}
+const CAP_SERIES = [["חיסכון פנסיוני צובר", "var(--c1)", "pen"], ["הון נזיל", "var(--c2)", "liq"], ["נדל״ן ונכסים", "var(--c3)", "prop"]];
+function capitalChart(R){
+  const a0 = R.rows.length ? R.rows[0].ages[0] : 0;
+  const pts = [{ age: a0, pen: R.init.pen, liq: R.init.liq, prop: R.init.prop, year: Math.floor(R.start / 12) }]
+    .concat(R.rows.map((r) => ({ age: r.ages[0] + r.mc / 12, pen: r.pen, liq: r.liq, prop: r.prop, year: Math.floor((r.idx + r.mc) / 12) })));
+  const marks = [];
+  if (R.drawIdx > R.start) marks.push({ age: ageAt(R.pri, R.drawIdx), label: "פרישה", cls: "var(--muted)" });
+  if (R.depAge != null) marks.push({ age: R.depAge, label: "ההון הנזיל אוזל", cls: "var(--bad)" });
+  return figBox("הון לאורך זמן לפי סוג", (svg, W, H, tip, fig) => {
+    svg.replaceChildren();
+    const n = pts.length; if (n < 2) return;
+    const ml = W < 520 ? 44 : 54, mr = 10, mt = 26, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
+    const val = (p, k) => Math.max(0, p[k]);
+    let mx = 1; pts.forEach((p) => { mx = Math.max(mx, val(p, "pen") + val(p, "liq") + val(p, "prop")); });
+    const step = nice(mx / 4), top = Math.ceil(mx * 1.04 / step) * step;
+    const y = (v) => mt + ph * (1 - v / top);
+    const span = pts[n - 1].age - pts[0].age || 1;
+    const x = (age) => ml + pw * (age - pts[0].age) / span;
+    yAxis(svg, top, step, y, ml, W, mr);
+    let base = pts.map(() => 0);
+    CAP_SERIES.forEach((s) => {
+      const up = pts.map((p, i) => base[i] + val(p, s[2]));
+      if (up.every((v, i) => v === base[i])){ return; }
+      let d = "M" + pts.map((p, i) => x(p.age).toFixed(1) + " " + y(up[i]).toFixed(1)).join(" L");
+      for (let i = n - 1; i >= 0; i--) d += " L" + x(pts[i].age).toFixed(1) + " " + y(base[i]).toFixed(1);
+      const path = svgEl("path", { d: d + " Z" }); path.style.fill = s[1]; svg.appendChild(path);
+      svg.appendChild(svgEl("path", { d: "M" + pts.map((p, i) => x(p.age).toFixed(1) + " " + y(up[i]).toFixed(1)).join(" L"), fill: "none", stroke: "var(--panel)", "stroke-width": 1.5 }));
+      base = up;
+    });
+    const t0 = Math.ceil(pts[0].age / 5) * 5;
+    for (let a = t0; a <= pts[n - 1].age; a += (pw / span * 5 < 30 ? 10 : 5)) svg.appendChild(svgEl("text", { x: x(a), y: H - 8, "text-anchor": "middle", class: "ax" }, String(a)));
+    let lastX = -999;
+    marks.forEach((m) => {
+      const xx = x(m.age); if (xx < ml || xx > W - mr) return;
+      const ln = svgEl("line", { x1: xx, x2: xx, y1: mt - 4, y2: mt + ph, class: "mk" }); ln.style.stroke = m.cls; svg.appendChild(ln);
+      const near = Math.abs(xx - lastX) < 110;
+      const anchor = xx > W - 90 ? "end" : xx < ml + 60 ? "start" : "middle";
+      const t = svgEl("text", { x: xx, y: near ? mt + 14 : mt - 8, "text-anchor": anchor, class: "lb" }, m.label); t.style.fill = m.cls; svg.appendChild(t);
+      lastX = xx;
+    });
+    const xh = svgEl("line", { y1: mt, y2: mt + ph, class: "xh", visibility: "hidden" }); svg.appendChild(xh);
+    const hit = svgEl("rect", { x: ml, y: mt, width: pw, height: ph, fill: "transparent" });
+    const move = (e) => {
+      const r = svg.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+      const age = pts[0].age + (px - ml) / pw * span;
+      let i = 0, best = Infinity; pts.forEach((p, j) => { const dd = Math.abs(p.age - age); if (dd < best){ best = dd; i = j; } });
+      const p = pts[i], xx = x(p.age);
+      xh.setAttribute("x1", xx); xh.setAttribute("x2", xx); xh.setAttribute("visibility", "visible");
+      showTip(tip, fig, xx, py, { title: "גיל " + Math.round(p.age) + " · " + p.year, rows: [[CAP_SERIES[0][0], money(p.pen)], [CAP_SERIES[1][0], money(p.liq)], [CAP_SERIES[2][0], money(p.prop)], ["סך הכול", money(p.pen + p.liq + p.prop), true]] });
+    };
+    hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
+    hit.addEventListener("pointerleave", () => { xh.setAttribute("visibility", "hidden"); tip.hidden = true; });
+    svg.appendChild(hit);
+  });
+}
+function legend(items){
+  return h("div", { class: "lg" }, items.map((it) => {
+    const sw = h("span", { class: "sw" + (it[2] ? " " + it[2] : "") }); if (!it[2]) sw.style.background = it[1];
+    return h("span", null, sw, it[0]);
+  }));
+}
+
+/* ================= checks ================= */
+function checks(c, R){
+  const out = [];
+  if (R.depAge != null && hasData(c)) out.push(["bad", "ההון הנזיל אוזל בגיל " + ageText(R.depAge) + ". גירעון מצטבר שאינו ממומן עד גיל " + R.horizon + ": " + money(R.short) + " (במחירי היום)."]);
+  if (!c.products.length && !c.incomes.some((i) => i.kind !== "btl")) out.push(["info", "עדיין לא הוזנו חסכונות פנסיוניים או קצבאות קיימות. מתחילים בלשונית ״חיסכון פנסיוני״ עם נתוני המסלקה הפנסיונית."]);
+  if (!c.spend.target) out.push(["warn", "לא הוגדר יעד הוצאות חודשי בפרישה, ולכן אין חישוב פער. מגדירים בלשונית ״הוצאות״."]);
+  R.mem.forEach((x) => { if (!c.incomes.some((i) => i.kind === "btl" && i.owner === x.m.id)) out.push(["warn", "לא הוזנה קצבת אזרח ותיק מביטוח לאומי עבור " + memName(x) + "."]); });
+  c.products.forEach((p) => {
+    const x = R.mem.find((m) => m.m.id === p.owner) || R.mem[0];
+    const age = p.payoutAge != null ? p.payoutAge : x.ret;
+    if (payoutOf(p) !== "lump" && age < 60) out.push(["warn", "הקצבה מ" + (p.product || "מוצר") + " של " + memName(x) + " מתוכננת לפני גיל 60. בדרך כלל אי אפשר למשוך קצבה לפני גיל 60."]);
+  });
+  c.incomes.filter((i) => i.kind === "work").forEach((w) => {
+    const x = R.mem.find((m) => m.m.id === w.owner) || R.mem[0];
+    const b = c.incomes.find((i) => i.kind === "btl" && i.owner === x.m.id);
+    if (!b) return;
+    const from = b.from != null ? b.from : x.legal;
+    if ((w.from || 0) < 70 && (w.to == null || w.to > from)) out.push(["info", memName(x) + " מתכנן/ת הכנסה מעבודה בין גיל הפרישה ל-70. בגילים אלה קצבת האזרח הוותיק כפופה למבחן הכנסות ועשויה לקטון; התחזית לא מקטינה אותה."]);
+  });
+  if (R.mem.length > 1 && R.mem[1].retIdx > R.drawIdx) out.push(["info", memName(R.mem[1]) + " פורש/ת אחרי " + memName(R.mem[0]) + ". שלב הפרישה של משק הבית מתחיל בפרישת " + memName(R.mem[0]) + ", לכן הכנסה מעבודה של " + memName(R.mem[1]) + " עד פרישתו/ה כדאי להזין בלשונית ההכנסות."]);
+  if (R.annuity > 0 && R.mem.some((x) => x.m.exemptAlloc === 100)) out.push(["info", "הפטור על קצבה מזכה חושב בהנחה שכולו מוקצה לקצבה (ללא קיזוז מענקי פרישה פטורים בנוסחת השילוב). משנים בפרופיל לכל אחד מבני הזוג."]);
+  if (!out.length) out.push(["good", "אין הערות. כל המקורות הבסיסיים הוזנו והתוכנית מחזיקה עד סוף טווח התכנון."]);
+  return out;
+}
+const LVL = { bad: ["דורש טיפול", "bad"], warn: ["חסר", "warn"], info: ["לתשומת לב", ""], good: ["תקין", "good"] };
+
+/* ================= views ================= */
+function emptyBox(text, label, fn){
+  return h("div", { class: "empty" }, h("span", { text }), label ? h("button", { type: "button", class: "primary", text: label, onclick: fn }) : null);
+}
+function sectionHead(title, addLabel, fn){
+  return h("div", { class: "shead" }, h("h2", { text: title }), addLabel ? h("button", { type: "button", class: "ghost", text: "+ " + addLabel, onclick: fn }) : null);
+}
+function tile(lbl, v, meta, vcls){
+  return h("div", { class: "tile" }, h("span", { class: "lbl", text: lbl }), h("span", { class: "v num " + (vcls || ""), text: v }), meta ? h("span", { class: "meta", text: meta }) : null);
+}
+function th(t, n){ return h("th", { class: n ? "n" : null, text: t }); }
+function td(t, cls){ return h("td", { class: cls || null, text: t }); }
+const editBtn = (fn, label) => h("button", { type: "button", class: "ghost", text: label || "ערוך", onclick: fn });
+const hasData = (c) => c.products.length > 0 || c.incomes.length > 0 || c.assets.length > 0;
+function verdictOf(R, c){
+  if (c && !hasData(c)) return { cls: "warn", text: "חסרים נתונים לתחזית" };
+  if (R.depAge != null) return { cls: "bad", text: "ההון הנזיל אוזל בגיל " + ageText(R.depAge) };
+  if (!R.fy) return { cls: "warn", text: "טווח התכנון מסתיים לפני הפרישה" };
+  return { cls: "good", text: "התוכנית מחזיקה עד גיל " + R.horizon };
+}
+
+function renderHeader(c){
+  const tools = h("div", { class: "tools" },
+    h("div", { class: "privbar", role: "group", "aria-label": "הצגת סכומים" },
+      h("button", { type: "button", "aria-pressed": String(!priv), text: "סכומים גלויים", onclick: () => setPriv(false) }),
+      h("button", { type: "button", "aria-pressed": String(priv), text: "הסתר סכומים", onclick: () => setPriv(true) })),
+    h("button", { type: "button", text: "פרמטרים " + state.params.year, onclick: paramsForm }),
+    h("button", { type: "button", text: "גיבוי ושחזור", onclick: backupModal }));
+  if (!c) return h("header", { class: "top" },
+    h("div", null, h("h1", { text: "תכנון פרישה" }), h("div", { class: "sub", text: "תיקי לקוחות, תחזית הכנסות והוצאות עד סוף טווח התכנון. הנתונים נשמרים בדפדפן הזה בלבד." })), tools);
+  const mem = memInfo(c), now = nowIdx();
+  const who = mem.map((x) => memName(x) + ", " + Math.floor(ageAt(x, now))).join(" · ");
+  return h("header", { class: "top" },
+    h("div", null,
+      h("button", { type: "button", class: "ghost back", text: "→ כל הלקוחות", onclick: () => { ui.cid = null; saveUI(); render(); window.scrollTo(0, 0); } }),
+      h("h1", { text: c.name }),
+      h("div", { class: "sub" }, h("span", { class: "pill", text: TYPES[c.type] }), " ", who, c.updated ? " · עודכן " + dateHe(c.updated) : "")),
+    tools);
+}
+function setPriv(v){ priv = v; try { localStorage.setItem(PRIV_KEY, v ? "1" : "0"); } catch (e) { /* ignore */ } render(); }
+
+function renderHome(){
+  const kids = [];
+  if (!state.clients.length){
+    const mods = [
+      ["תיק לקוח וזוגיות", "שני בני זוג, גיל פרישה חוקי לפי תאריך לידה, סוג לקוח"],
+      ["חיסכון פנסיוני", "צבירה, הפקדות, דמי ניהול, מקדמי המרה, קצבה או הון"],
+      ["ביטוח לאומי ומס", "קצבת אזרח ותיק, מדרגות מס " + state.params.year + ", פטור בקיבוע זכויות"],
+      ["הוצאות לפי שלבי חיים", "יעד חודשי, שלבים לפי גיל, הוצאות קבועות ואירועים"],
+      ["הון ונכסים", "תיקים, פיקדונות, נדל״ן ומכירה מתוכננת"],
+      ["תרחישים ותחזית שנתית", "השוואת גיל פרישה, תשואה והוצאות; טבלה שנה אחר שנה"]
+    ];
+    kids.push(h("div", { class: "panel welcome" },
+      h("h2", { text: "מערכת תכנון פרישה" }),
+      h("p", { text: "לכל לקוח תיק משלו: פרופיל, חסכונות, הכנסות והוצאות בפרישה. המערכת מחשבת חודש אחר חודש, במחירי היום, כמה הכנסה נטו תהיה בפרישה, כמה חסר או עודף, ועד איזה גיל ההון מחזיק." }),
+      h("div", { class: "mods" }, mods.map((m) => h("div", null, h("b", { text: m[0] }), h("span", { text: m[1] })))),
+      h("p", { class: "note", text: "הכול מוזן ידנית ונשמר בדפדפן הזה בלבד. גיבוי ושחזור נמצאים בכותרת." }),
+      h("div", { style: "display:flex;gap:10px;flex-wrap:wrap" },
+        h("button", { type: "button", class: "primary", text: "לקוח חדש", onclick: newClientForm }),
+        h("button", { type: "button", text: "טען שני לקוחות לדוגמה", onclick: loadSamples }))));
+    return kids;
+  }
+  const q = ui.q.trim();
+  const list = state.clients.filter((c) => (ui.filter === "all" || c.type === ui.filter) && (!q || c.name.indexOf(q) >= 0 || c.members.some((m) => m.name.indexOf(q) >= 0)));
+  const chip = (v, t) => h("button", { type: "button", "aria-pressed": String(ui.filter === v), text: t, onclick: () => { ui.filter = v; saveUI(); render(); } });
+  const search = h("input", { type: "text", class: "search", placeholder: "חיפוש לפי שם", "aria-label": "חיפוש לקוח", "data-fk": "search", value: ui.q });
+  search.addEventListener("input", () => { ui.q = search.value; render(); });
+  kids.push(h("section", null,
+    h("div", { class: "bar" },
+      h("div", { class: "chips", role: "group", "aria-label": "סינון לפי סוג לקוח" }, chip("all", "כל הלקוחות (" + state.clients.length + ")"), Object.keys(TYPES).map((k) => chip(k, TYPES[k]))),
+      h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" }, search, h("button", { type: "button", class: "primary", text: "+ לקוח חדש", onclick: newClientForm }))),
+    list.length ? h("div", { class: "cards" }, list.map(clientCard)) : emptyBox("אין לקוחות שמתאימים לסינון.", null)));
+  if (!state.clients.some((c) => c.sample)) kids.push(h("p", { class: "note" }, "רוצים לראות איך זה נראה מלא? ", h("button", { type: "button", class: "ghost", text: "טענו שני לקוחות לדוגמה", onclick: loadSamples })));
+  return kids;
+}
+function clientCard(c){
+  const R = simulate(c), now = nowIdx(), v = verdictOf(R, c);
+  const yrs = (R.drawIdx - now) / 12;
+  return h("button", { type: "button", class: "card", onclick: () => { ui.cid = c.id; ui.tab = "overview"; saveUI(); render(); window.scrollTo(0, 0); } },
+    h("div", { class: "head" }, h("div", null, h("div", { class: "name", text: c.name }), h("div", { class: "sub2", text: R.mem.map((x) => memName(x) + ", " + Math.floor(ageAt(x, now))).join(" · ") })),
+      h("span", { class: "pill", text: TYPES[c.type] })),
+    h("div", { class: "kv" }, h("span", { text: "פרישה" }), h("b", { text: yrs > 0 ? "בעוד " + fmt0.format(Math.ceil(yrs)) + " שנים, בגיל " + ageText(R.pri.ret) : "בפרישה" })),
+    h("div", { class: "kv" }, h("span", { text: "הכנסה נטו / יעד בשנה הראשונה" }), h("b", { class: "num", text: R.fy ? moneyS(R.fy.net) + " / " + moneyS(R.fy.spend) : "—" })),
+    h("div", { style: "display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:4px" },
+      h("span", { class: "pill " + v.cls, text: v.text }), c.sample ? h("span", { class: "note", text: "דוגמה" }) : h("span", { class: "note", text: dateHe(c.updated) })));
+}
+
+function renderClient(c){
+  const kids = [];
+  if (c.sample) kids.push(h("div", { class: "banner info", role: "status" }, h("span", { text: "תיק לדוגמה עם נתונים בדויים. אפשר לשחק איתו חופשי ולמחוק אותו מלשונית ״פרופיל והנחות״." })));
+  const tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "חלקי התיק" }, TABS.map((t) => h("button", { type: "button", role: "tab", "aria-selected": String(ui.tab === t[0]), text: t[1], onclick: () => { ui.tab = t[0]; saveUI(); render(); } })));
+  kids.push(tabs);
+  const R = simulate(c);
+  const views = { overview: viewOverview, profile: viewProfile, pension: viewPension, income: viewIncome, spend: viewSpend, assets: viewAssets, scen: viewScen, table: viewTable };
+  kids.push(views[ui.tab] ? views[ui.tab](c, R) : viewOverview(c, R));
+  return kids;
+}
+
+function viewOverview(c, R){
+  const wrap = h("div", { style: "display:flex;flex-direction:column;gap:22px" });
+  const sus = sustainable(c);
+  const v = verdictOf(R, c);
+  const fy = R.fy;
+  const cover = fy && fy.spend > 0 ? fy.net / fy.spend : null;
+  const retired = R.drawIdx <= R.start;
+  const meter = h("div", { class: "meter", role: "img", "aria-label": "כיסוי ההוצאות מהכנסה שוטפת" }, h("span", { style: "width:" + (cover == null ? 0 : clamp(cover * 100, 0, 100)) + "%;background:" + (cover != null && cover >= 1 ? "var(--good)" : "var(--c1)") }));
+  const left = h("div", { class: "panel" },
+    h("span", { class: "lbl", text: retired ? "הכנסה נטו ב-12 החודשים הקרובים" : "הכנסה נטו בשנה הראשונה לפרישה" }),
+    h("div", { class: "big num" }, fy ? money(fy.net) : "—", h("small", { text: "לחודש" })),
+    h("div", { class: "kv" }, h("span", { text: "יעד הוצאות" }), h("b", { class: "num", text: fy ? money(fy.spend) : money(c.spend.target) })),
+    meter,
+    h("div", { class: "kv" }, h("span", { text: cover == null ? "" : "ההכנסה השוטפת מכסה " + Math.round(cover * 100) + "% מההוצאות" }), h("b", { class: "num " + (fy ? (fy.gap > 0 ? "neg" : "pos") : ""), text: fy ? (fy.gap > 0 ? "פער " + money(fy.gap) : "עודף " + money(-fy.gap)) : "" })),
+    h("p", { class: "note", text: "במחירי היום, אחרי מס. הפער נמשך מההון הנזיל." }));
+  const right = h("div", { class: "panel" },
+    h("span", { class: "lbl", text: "עמידות התוכנית" }),
+    h("div", { class: "verdict " + v.cls, text: v.text }),
+    h("div", { class: "kv" }, h("span", { text: "הוצאה חודשית ברת-קיימא עד גיל " + R.horizon }), h("b", { class: "num", text: money(sus) })),
+    h("div", { class: "kv" }, h("span", { text: "לעומת היעד" }), h("b", { class: "num " + (sus >= c.spend.target ? "pos" : "neg"), text: signed(sus - c.spend.target) })),
+    h("div", { class: "kv" }, h("span", { text: "הון נזיל בגיל " + R.horizon }), h("b", { class: "num", text: money(R.endLiq) })),
+    h("div", { class: "kv" }, h("span", { text: "סך הון בגיל " + R.horizon + " (כולל נכסים)" }), h("b", { class: "num", text: money(R.endTotal) })));
+  wrap.appendChild(h("div", { class: "hero" }, left, right));
+
+  const now = nowIdx(), yrs = (R.pri.retIdx - now) / 12;
+  const tiles = h("div", { class: "tiles" },
+    tile("גיל פרישה: " + memName(R.pri), ageText(R.pri.ret), yrs > 0 ? idxYM(R.pri.retIdx) + " · בעוד " + (yrs >= 1 ? fmt2.format(Math.round(yrs * 10) / 10) + " שנים" : Math.round(yrs * 12) + " חודשים") : "כבר בפרישה"),
+    c.products.length ? tile("צבירה פנסיונית במימוש", money(R.capPension), "כל המוצרים, בגיל המימוש של כל אחד") : null,
+    tile("קצבאות חודשיות ברוטו", money(R.annuity + sumBy(c.incomes.filter((i) => i.kind === "budget" || i.kind === "annuity"), (i) => i.amount)), "כשכל הקצבאות משולמות; מוצרים לפי מקדמי ההמרה"),
+    tile(retired ? "הון נזיל היום" : "הון נזיל בתחילת הפרישה", money(R.liqAtDraw != null ? R.liqAtDraw : R.init.liq), retired ? "תיקים, פיקדונות ועו״ש" : "כולל השתלמות וגמל להשקעה שנמשכו"),
+    c.currentNet > 0 && fy ? tile("שיעור תחלופה", pct(fy.net / c.currentNet * 100, 0), "הכנסה נטו בפרישה מול היום") : null,
+    fy ? tile(retired ? "מס חודשי צפוי" : "מס חודשי בשנה הראשונה", money(fy.tax), fy.gross > 0 ? "שיעור אפקטיבי " + pct(fy.tax / fy.gross * 100) : "") : null);
+  wrap.appendChild(tiles);
+
+  const hasDraw = R.rows.some((r) => r.dm > 0);
+  wrap.appendChild(h("div", { class: "grid2" },
+    h("div", { class: "panel" },
+      h("h3", { text: "מימון ההוצאות בפרישה" }),
+      h("p", { class: "note", text: "ממוצע חודשי לפי גיל " + memName(R.pri) + ". הקו: יעד ההוצאות. מה שמעל הקו נחסך." }),
+      hasDraw ? incomeChart(R) : emptyBox("טווח התכנון מסתיים לפני הפרישה.", null),
+      legend(INC_SERIES.filter((s, j) => R.rows.some((r) => [r.annNet, r.btl, r.othNet, r.draw][j] > 0.5)).map((s) => [s[0], s[1]]).concat(R.short > 0 ? [["גירעון לא ממומן", "", "short"]] : []).concat([["הוצאות", "", "line"]]))),
+    h("div", { class: "panel" },
+      h("h3", { text: "הון לאורך זמן" }),
+      h("p", { class: "note", text: "סוף כל שנה, במחירי היום. החיסכון הפנסיוני יורד לאפס כשהוא הופך לקצבה." }),
+      capitalChart(R),
+      legend(CAP_SERIES.filter((s) => R.init[s[2]] > 0.5 || R.rows.some((r) => r[s[2]] > 0.5)).map((s) => [s[0], s[1]])))));
+
+  const ck = checks(c, R);
+  wrap.appendChild(h("section", null, h("h2", { text: "בדיקות ונקודות לתשומת לב" }),
+    h("div", { class: "panel" }, h("ul", { class: "checks" }, ck.map((x) => h("li", null, h("span", { class: "pill " + LVL[x[0]][1], text: LVL[x[0]][0] }), h("span", { text: x[1] })))))));
+  return wrap;
+}
+
+function viewProfile(c, R){
+  const wrap = h("div", { style: "display:flex;flex-direction:column;gap:22px" });
+  const now = nowIdx();
+  wrap.appendChild(h("section", null, sectionHead("פרטי התיק", null),
+    h("div", { class: "panel", style: "display:flex;flex-direction:column;gap:6px" },
+      h("div", { class: "kv" }, h("span", { text: "שם" }), h("b", { text: c.name })),
+      h("div", { class: "kv" }, h("span", { text: "סוג לקוח" }), h("b", { text: TYPES[c.type] })),
+      h("div", { class: "kv" }, h("span", { text: "הכנסה נטו חודשית היום" }), h("b", { class: "num", text: c.currentNet ? money(c.currentNet) : "—" })),
+      c.notes ? h("div", { class: "kv" }, h("span", { text: "הערות" }), h("b", { text: c.notes })) : null,
+      h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:6px" },
+        h("button", { type: "button", text: "ערוך פרטים", onclick: () => clientForm(c) }),
+        h("button", { type: "button", text: "שכפל תיק", onclick: () => { const d = normClient(JSON.parse(JSON.stringify(c))); d.id = uid(); d.name = c.name + " (עותק)"; d.sample = false; state.clients.unshift(d); ui.cid = d.id; saveUI(); commit(d); } })))));
+  const cards = h("div", { class: "cards" }, R.mem.map((x) => h("div", { class: "card" },
+    h("div", { class: "head" }, h("div", null, h("div", { class: "name", text: memName(x) }), h("div", { class: "sub2", text: (x.m.gender === "f" ? "אישה" : "גבר") + " · נולד/ה " + ymShow(x.m.birth) + " · גיל " + ageText(Math.floor(ageAt(x, now) * 12) / 12) })), h("span", { class: "pill", text: x.i === 0 ? "ראשי" : "בן/בת זוג" })),
+    h("div", { class: "kv" }, h("span", { text: "גיל פרישה חוקי" }), h("b", { text: ageText(x.legal) })),
+    h("div", { class: "kv" }, h("span", { text: "גיל פרישה בתכנון" }), h("b", { text: ageText(x.ret) + " · " + idxYM(x.retIdx) + (x.m.retireMode === "custom" ? " (מותאם)" : "") })),
+    h("div", { class: "kv" }, h("span", { text: "נקודות זיכוי" }), h("b", { class: "num", text: fmt2.format(x.m.points) })),
+    h("div", { class: "kv" }, h("span", { text: "פטור לקצבה מזכה מוקצה לקצבה" }), h("b", { class: "num", text: pct(x.m.exemptAlloc, 0) })),
+    h("div", { class: "kv" }, h("span"), editBtn(() => memberForm(c, x.m))))));
+  wrap.appendChild(h("section", null, sectionHead("בני המשפחה בתכנון", c.members.length < 2 ? "הוסף בן/בת זוג" : null, () => memberForm(c)), cards,
+    h("p", { class: "note", text: "גיל הפרישה החוקי: גברים 67; נשים 62 עד 65 לפי שנת הלידה (65 לילידות 1970 ואילך). שלב הפרישה של משק הבית מתחיל בפרישת הלקוח הראשי." })));
+  const A = c.assume;
+  wrap.appendChild(h("section", null, sectionHead("הנחות התחזית", null),
+    h("div", { class: "panel", style: "display:flex;flex-direction:column;gap:6px" },
+      h("div", { class: "kv" }, h("span", { text: "טווח תכנון" }), h("b", { text: "עד גיל " + A.horizon + " של " + memName(R.pri) })),
+      h("div", { class: "kv" }, h("span", { text: "תשואה ריאלית בחיסכון הפנסיוני" }), h("b", { class: "num", text: pct(A.retPension) })),
+      h("div", { class: "kv" }, h("span", { text: "תשואה ריאלית בהון הנזיל" }), h("b", { class: "num", text: pct(A.retLiquid) })),
+      h("div", { class: "kv" }, h("span", { text: "מקדם המרה ברירת מחדל" }), h("b", { class: "num", text: fmt2.format(A.coef) })),
+      h("div", { class: "kv" }, h("span", { text: "בסיס הסכומים" }), h("b", { text: "מחירי היום (ריאלי)" })),
+      h("div", { style: "margin-top:6px" }, h("button", { type: "button", text: "ערוך הנחות", onclick: () => assumeForm(c) })))));
+  return wrap;
+}
+
+function viewPension(c, R){
+  const wrap = h("section", null, sectionHead("חיסכון פנסיוני", "הוסף מוצר", () => productForm(c)));
+  if (!c.products.length){
+    wrap.appendChild(emptyBox("עוד לא הוזנו מוצרים. את הנתונים לוקחים מדוח המסלקה הפנסיונית: צבירה, הפקדה, דמי ניהול ומקדם המרה.", "הוסף מוצר פנסיוני", () => productForm(c)));
+    return wrap;
+  }
+  const byId = {}; R.prods.forEach((p) => { byId[p.id] = p; });
+  const memOf = (id) => R.mem.find((x) => x.m.id === id) || R.mem[0];
+  wrap.appendChild(h("div", { class: "tiles" },
+    tile("צבירה היום", money(sumBy(c.products, (p) => p.balance))),
+    tile("הפקדות חודשיות", money(sumBy(c.products, (p) => p.deposit))),
+    tile("צבירה צפויה במימוש", money(R.capPension), "במחירי היום"),
+    tile("קצבה חודשית ברוטו", money(R.annuity)),
+    tile("הון חד-פעמי במימוש", money(R.lumps), "עובר להון הנזיל")));
+  const body = h("tbody");
+  c.products.forEach((p) => {
+    const r = byId[p.id] || {}, x = memOf(p.owner), po = payoutOf(p);
+    body.appendChild(h("tr", null,
+      h("td", null, editBtn(() => productForm(c, p))),
+      h("td", null, h("b", { text: p.product || "—" }), h("div", { style: "color:var(--muted);font-size:12.5px", text: p.provider + " · " + memName(x) })),
+      td(money(p.balance), "n num"), td(p.deposit ? money(p.deposit) : "—", "n num"),
+      td(pct(p.feeDep, 2) + " / " + pct(p.feeBal, 2), "n num"),
+      td(pct(p.ret != null ? p.ret : c.assume.retPension), "n num"),
+      td(PAYOUT[po] + (po === "mixed" ? " " + pct(p.annuityPct, 0) : "") + " · גיל " + (r.payAge != null ? ageText(r.payAge) : ageText(p.payoutAge != null ? p.payoutAge : x.ret))),
+      td(po === "lump" ? "—" : fmt2.format(r.coef || p.coef || c.assume.coef), "n num"),
+      td(r.paid ? money(r.cap) : "—", "n num"),
+      td(r.paid && r.ann ? money(r.ann) : "—", "n num"),
+      td(r.paid && r.lump ? money(r.lump) : "—", "n num")));
+  });
+  wrap.appendChild(h("div", { class: "panel" }, h("div", { class: "tblwrap" }, h("table", null,
+    h("thead", null, h("tr", null, h("th"), th("מוצר"), th("צבירה היום", 1), th("הפקדה חודשית", 1), th("דמי ניהול הפקדה / צבירה", 1), th("תשואה ריאלית", 1), th("מימוש"), th("מקדם", 1), th("צבירה במימוש", 1), th("קצבה חודשית", 1), th("הון חד-פעמי", 1))),
+    body,
+    h("tfoot", null, h("tr", null, td(""), td("סה״כ"), td(money(sumBy(c.products, (p) => p.balance)), "n num"), td(money(sumBy(c.products, (p) => p.deposit)), "n num"), td(""), td(""), td(""), td(""), td(money(R.capPension), "n num"), td(money(R.annuity), "n num"), td(money(R.lumps), "n num")))))));
+  wrap.appendChild(h("p", { class: "note", text: "קצבה = צבירה במימוש ÷ מקדם ההמרה. הצבירה מחושבת עם תשואה ריאלית, דמי ניהול מצבירה (שנתי) ומהפקדה. מוצר שגיל המימוש שלו עבר ממומש מיד." }));
+  return wrap;
+}
+
+function viewIncome(c, R){
+  const wrap = h("div", { style: "display:flex;flex-direction:column;gap:22px" });
+  const P = state.params;
+  const btlSec = h("section", null, sectionHead("ביטוח לאומי: קצבת אזרח ותיק", null));
+  const cards = h("div", { class: "cards" });
+  R.mem.forEach((x) => {
+    const items = c.incomes.filter((i) => i.kind === "btl" && i.owner === x.m.id);
+    if (!items.length){ cards.appendChild(emptyBox("לא הוזנה קצבה עבור " + memName(x) + ".", "הוסף קצבה ל" + memName(x), () => btlForm(c, null, x.m.id))); return; }
+    items.forEach((it) => {
+      const from = it.from != null ? it.from : x.legal;
+      const sen = Math.min(50, Math.max(0, Math.floor(it.years) - 10) * 2);
+      cards.appendChild(h("div", { class: "card" },
+        h("div", { class: "head" }, h("div", null, h("div", { class: "name", text: memName(x) }), h("div", { class: "sub2", text: "מגיל " + ageText(from) + " · " + fmt0.format(it.years) + " שנות ביטוח" })), h("span", { class: "pill", text: "פטור ממס" })),
+        h("span", { class: "big num", style: "font-size:26px", text: money(btlAmt(it, x, from)) }),
+        h("div", { class: "kv" }, h("span", { text: "תוספת ותק" }), h("b", { class: "num", text: pct(sen, 0) })),
+        h("div", { class: "kv" }, h("span", { text: "מגיל 80" }), h("b", { class: "num", text: money(btlAmt(it, x, 80)) })),
+        it.spouseAdd ? h("div", { class: "kv" }, h("span", { text: "כולל תוספת בן/בת זוג" }), h("b", { class: "num", text: money(P.btlSpouse) })) : null,
+        h("div", { class: "kv" }, h("span"), editBtn(() => btlForm(c, it)))));
+    });
+  });
+  btlSec.appendChild(cards);
+  btlSec.appendChild(h("p", { class: "note", text: "לפי סכומי " + P.year + ": קצבה בסיסית " + money(P.btlBase) + ", מגיל 80 " + money(P.btlBase80) + ". בין גיל הפרישה ל-70 הקצבה כפופה למבחן הכנסות מעבודה." }));
+  wrap.appendChild(btlSec);
+
+  const other = c.incomes.filter((i) => i.kind !== "btl");
+  const sec = h("section", null, sectionHead("הכנסות נוספות בפרישה", "הוסף הכנסה", () => incomeForm(c)));
+  if (!other.length) sec.appendChild(emptyBox("עבודה חלקית, שכר דירה, פנסיה תקציבית או קצבה שכבר משולמת.", "הוסף הכנסה", () => incomeForm(c)));
+  else {
+    const memOf = (id) => R.mem.find((x) => x.m.id === id) || R.mem[0];
+    sec.appendChild(h("div", { class: "panel" }, h("div", { class: "rows" }, other.map((i) => {
+      const x = memOf(i.owner), tm = taxOf(i);
+      return h("div", { class: "row" },
+        h("div", { class: "t" }, h("b", { text: i.label || INC_KIND[i.kind] }),
+          h("span", { text: INC_KIND[i.kind] + " · " + memName(x) + " · " + (i.from ? "מגיל " + ageText(i.from) : "מהיום") + (i.to != null ? " עד " + ageText(i.to) : "") + " · " + (tm === "flat" ? "מס " + pct(i.flat, 0) : TAX_MODE[tm]) })),
+        h("span", { class: "num", text: money(i.amount) }),
+        editBtn(() => incomeForm(c, i)));
+    }))));
+  }
+  wrap.appendChild(sec);
+
+  const ex = P.ceiling * exemptPct(P.year) / 100;
+  wrap.appendChild(h("section", null, h("h2", { text: "איך מחושב המס" }),
+    h("div", { class: "panel", style: "display:flex;flex-direction:column;gap:6px" },
+      h("div", { class: "kv" }, h("span", { text: "פטור מרבי לקצבה מזכה (" + P.year + ")" }), h("b", { class: "num", text: money(ex) + " לחודש" })),
+      h("div", { class: "kv" }, h("span", { text: "שיעור הפטור" }), h("b", { class: "num", text: pct(P.exemptNow) + " עד 2027, " + pct(P.exempt2028) + " מ-2028" })),
+      h("div", { class: "kv" }, h("span", { text: "שווי נקודת זיכוי" }), h("b", { class: "num", text: money(P.credit) + " לחודש" })),
+      h("p", { class: "note", style: "margin-top:6px", text: "לכל אחד מבני הזוג בנפרד: קצבאות מזכות פחות הפטור (מגיל הפרישה החוקי), ועוד הכנסות לפי מדרגות, מחושבות במדרגות המס, פחות נקודות הזיכוי. שכר דירה במסלול 10% וקצבת ביטוח לאומי פטורה. מס רווחי הון על משיכות מההון הנזיל עדיין לא מחושב." }))));
+  return wrap;
+}
+
+function viewSpend(c, R){
+  const wrap = h("div", { style: "display:flex;flex-direction:column;gap:22px" });
+  const sp = c.spend;
+  wrap.appendChild(h("section", null, sectionHead("יעד הוצאות בפרישה", null),
+    h("div", { class: "grid2" },
+      h("div", { class: "panel", style: "display:flex;flex-direction:column;gap:8px" },
+        h("span", { class: "note", text: "הוצאה חודשית בסיסית, במחירי היום" }),
+        h("div", { class: "big num" }, money(sp.target), h("small", { text: "לחודש" })),
+        h("div", null, h("button", { type: "button", text: "שנה יעד", onclick: () => targetForm(c) })),
+        R.fy ? h("div", { class: "kv" }, h("span", { text: "בשנה הראשונה כולל הוצאות קבועות" }), h("b", { class: "num", text: money(R.fy.spend) })) : null),
+      phasesPanel(c, R))));
+
+  const items = h("section", null, sectionHead("הוצאות קבועות נוספות", "הוסף הוצאה", () => spendItemForm(c)));
+  if (!sp.items.length) items.appendChild(emptyBox("למשל החזר משכנתא עד גיל מסוים, ביטוח סיעודי או תמיכה קבועה בילדים.", null));
+  else items.appendChild(h("div", { class: "panel" }, h("div", { class: "rows" }, sp.items.map((it) => h("div", { class: "row" },
+    h("div", { class: "t" }, h("b", { text: it.label }), h("span", { text: (it.from != null ? "מגיל " + ageText(it.from) : "מתחילת הפרישה") + (it.to != null ? " עד " + ageText(it.to) : "") })),
+    h("span", { class: "num", text: money(it.amount) }), editBtn(() => spendItemForm(c, it)))))));
+  wrap.appendChild(items);
+
+  const evs = h("section", null, sectionHead("אירועים חד-פעמיים", "הוסף אירוע", () => eventForm(c)));
+  if (!sp.events.length) evs.appendChild(emptyBox("עזרה לילדים, החלפת רכב, שיפוץ, או תקבול כמו ירושה צפויה.", null));
+  else evs.appendChild(h("div", { class: "panel" }, h("div", { class: "rows" }, sp.events.slice().sort((a, b) => a.age - b.age).map((e) => h("div", { class: "row" },
+    h("div", { class: "t" }, h("b", { text: e.label }), h("span", { text: (e.kind === "in" ? "תקבול" : "הוצאה") + " · בגיל " + ageText(e.age) + " של " + memName(R.pri) })),
+    h("span", { class: "num " + (e.kind === "in" ? "pos" : "neg"), text: (e.kind === "in" ? "+" : "-") + money(e.amount) }), editBtn(() => eventForm(c, e)))))));
+  wrap.appendChild(evs);
+  return wrap;
+}
+function phasesPanel(c, R){
+  const sp = c.spend;
+  const p = h("div", { class: "panel", style: "display:flex;flex-direction:column;gap:4px" },
+    h("div", { class: "shead" }, h("b", { text: "שלבי חיים" }), h("button", { type: "button", class: "ghost", text: "+ הוסף שלב", onclick: () => {
+      const lastFrom = sp.phases.reduce((m, x) => Math.max(m, x.from || Math.round(R.pri.ret)), Math.round(R.pri.ret));
+      const it = { id: uid(), from: Math.min(lastFrom + 10, 100), pct: 90 }; sp.phases.push(it); focusKey = "ph-" + it.id + "-f"; commit(c);
+    } })),
+    h("p", { class: "note", text: "אחוז מהיעד מכל גיל (של " + memName(R.pri) + ") והלאה." }),
+    h("div", { class: "inl hd" }, h("span"), h("span", { text: "מגיל" }), h("span", { text: "% מהיעד" }), h("span")));
+  const sorted = sp.phases.slice().sort((a, b) => (a.from == null ? -1 : a.from) - (b.from == null ? -1 : b.from));
+  sorted.forEach((ph) => {
+    const first = ph.from == null;
+    const f = h("input", { type: "text", class: "ltr", inputmode: "decimal", "data-fk": "ph-" + ph.id + "-f", "aria-label": "מגיל", disabled: first ? "" : null, value: first ? "פרישה" : String(ph.from) });
+    f.addEventListener("change", () => { const n = parseNum(f.value); if (n == null || n < 0 || n > 120){ f.value = String(ph.from); return; } ph.from = n; setTimeout(() => commit(c), 0); });
+    const v = h("input", { type: "text", class: "ltr", inputmode: "decimal", "data-fk": "ph-" + ph.id + "-p", "aria-label": "אחוז מהיעד", value: String(ph.pct) });
+    v.addEventListener("change", () => { const n = parseNum(v.value); if (n == null || n < 0 || n > 300){ v.value = String(ph.pct); return; } ph.pct = n; setTimeout(() => commit(c), 0); });
+    p.appendChild(h("div", { class: "inl" },
+      h("span", { class: "lab", text: first ? "מתחילת הפרישה" : "מגיל" }), f, v,
+      first ? h("span") : h("button", { type: "button", class: "ghost end", "aria-label": "מחק שלב", text: "✕", style: "color:var(--muted)", onclick: () => { sp.phases = sp.phases.filter((x) => x !== ph); commit(c); } })));
+  });
+  return p;
+}
+
+function viewAssets(c, R){
+  const wrap = h("div", { style: "display:flex;flex-direction:column;gap:22px" });
+  const memOf = (id) => R.mem.find((x) => x.m.id === id) || R.mem[0];
+  const liq = c.assets.filter((a) => a.kind === "liquid"), prop = c.assets.filter((a) => a.kind === "property");
+  wrap.appendChild(h("div", { class: "tiles" },
+    tile("הון נזיל היום", money(sumBy(liq, (a) => a.value))),
+    tile("הפקדות חודשיות", money(sumBy(liq, (a) => a.contrib))),
+    tile("הון נזיל בתחילת הפרישה", money(R.liqAtDraw != null ? R.liqAtDraw : R.init.liq), "כולל הון חד-פעמי מפנסיוני ואירועים"),
+    tile("נדל״ן ונכסים היום", money(sumBy(prop, (a) => a.value)))));
+  const s1 = h("section", null, sectionHead("הון נזיל", "הוסף", () => assetForm(c, null, "liquid")));
+  if (!liq.length) s1.appendChild(emptyBox("תיקי השקעות, פיקדונות ועו״ש. מכאן ממומן הפער בפרישה.", "הוסף הון נזיל", () => assetForm(c, null, "liquid")));
+  else s1.appendChild(h("div", { class: "panel" }, h("div", { class: "rows" }, liq.map((a) => h("div", { class: "row" },
+    h("div", { class: "t" }, h("b", { text: a.label }), h("span", { text: memName(memOf(a.owner)) + " · תשואה " + pct(a.ret != null ? a.ret : c.assume.retLiquid) + (a.contrib ? " · הפקדה " + money(a.contrib) + " לחודש" : "") })),
+    h("span", { class: "num", text: money(a.value) }), editBtn(() => assetForm(c, a)))))));
+  wrap.appendChild(s1);
+  const s2 = h("section", null, sectionHead("נדל״ן ונכסים", "הוסף", () => assetForm(c, null, "property")));
+  if (!prop.length) s2.appendChild(emptyBox("דירה להשקעה, עסק או נכס אחר. אם מתוכננת מכירה, השווי עובר להון הנזיל.", null));
+  else s2.appendChild(h("div", { class: "panel" }, h("div", { class: "rows" }, prop.map((a) => h("div", { class: "row" },
+    h("div", { class: "t" }, h("b", { text: a.label }), h("span", { text: memName(memOf(a.owner)) + " · שינוי ריאלי " + pct(a.ret || 0) + (a.sellAge != null ? " · מכירה בגיל " + ageText(a.sellAge) : " · ללא מכירה") })),
+    h("span", { class: "num", text: money(a.value) }), editBtn(() => assetForm(c, a)))))));
+  wrap.appendChild(s2);
+  wrap.appendChild(h("p", { class: "note", text: "דירת המגורים לא נכללת כברירת מחדל. משכנתא או הלוואה מזינים כהוצאה קבועה בלשונית ההוצאות." }));
+  return wrap;
+}
+
+function viewScen(c, R){
+  const wrap = h("section", null, sectionHead("תרחישים", c.scenarios.length < 8 ? "תרחיש חדש" : null, () => scenForm(c)));
+  const pri = R.pri;
+  const presets = [
+    ["פרישה מוקדמת ב-3 שנים", { retP: Math.round((pri.ret - 3) * 12) / 12 }],
+    ["דחיית פרישה בשנתיים", { retP: Math.round((pri.ret + 2) * 12) / 12 }],
+    ["תשואה נמוכה ב-1%", { retDelta: -1 }],
+    ["הוצאות גבוהות ב-10%", { spendPct: 10 }]
+  ].filter((p) => !c.scenarios.some((s) => s.name === p[0]));
+  if (presets.length && c.scenarios.length < 8) wrap.appendChild(h("div", { class: "chips" }, h("span", { class: "note", style: "align-self:center", text: "הוספה מהירה:" }),
+    presets.map((p) => h("button", { type: "button", text: "+ " + p[0], onclick: () => { c.scenarios.push(Object.assign({ id: uid(), name: p[0], retP: null, retS: null, retDelta: 0, spendPct: 0, extraSave: 0, horizon: null }, p[1])); commit(c); } }))));
+  const cols = [{ name: "בסיס", s: null }].concat(c.scenarios.map((s) => ({ name: s.name, s })));
+  const res = cols.map((col) => { const ov = scenOv(col.s); const r = col.s ? simulate(c, ov) : R; return { r, sus: sustainable(c, ov), ov }; });
+  const rowsDef = [
+    ["גיל פרישה: " + memName(pri), (x) => ageText(x.r.pri.ret)],
+    ["שינוי תשואה", (x) => (x.ov.retDelta ? (x.ov.retDelta > 0 ? "+" : "") + pct(x.ov.retDelta) : "—")],
+    ["שינוי הוצאות", (x) => (x.ov.spendPct ? (x.ov.spendPct > 0 ? "+" : "") + pct(x.ov.spendPct) : "—")],
+    ["חיסכון נוסף לחודש", (x) => (x.ov.extraSave ? money(x.ov.extraSave) : "—")],
+    ["צבירה פנסיונית במימוש", (x) => money(x.r.capPension)],
+    ["קצבה חודשית ברוטו", (x) => money(x.r.annuity)],
+    ["הכנסה נטו בשנה הראשונה", (x) => (x.r.fy ? money(x.r.fy.net) : "—")],
+    ["פער חודשי בשנה הראשונה", (x) => (x.r.fy ? signed(-x.r.fy.gap) : "—"), (x) => (x.r.fy ? (x.r.fy.gap > 0 ? "neg" : "pos") : "")],
+    ["הון נזיל בתחילת הפרישה", (x) => money(x.r.liqAtDraw)],
+    ["ההון הנזיל מחזיק", (x) => (x.r.depAge != null ? "עד גיל " + ageText(x.r.depAge) : "עד גיל " + x.r.horizon + "+"), (x) => (x.r.depAge != null ? "neg" : "pos")],
+    ["הוצאה חודשית ברת-קיימא", (x) => money(x.sus)],
+    ["סך הון בסוף התקופה", (x) => money(x.r.endTotal)]
+  ];
+  const head = h("tr", null, h("th", { text: "" }), cols.map((col, i) => h("th", { class: "n" }, h("div", { text: col.name }), col.s ? editBtn(() => scenForm(c, col.s)) : h("span", { class: "note", text: "התיק כפי שהוזן" }))));
+  const body = h("tbody", null, rowsDef.map((rd) => h("tr", null, h("td", { text: rd[0] }), res.map((x) => td(rd[1](x), "n num " + (rd[2] ? rd[2](x) : ""))))));
+  wrap.appendChild(h("div", { class: "panel" }, h("div", { class: "tblwrap" }, h("table", null, h("thead", null, head), body))));
+  wrap.appendChild(h("p", { class: "note", text: "כל תרחיש מריץ את אותה תחזית עם השינויים שלו. שינוי תשואה חל על כל האפיקים הפיננסיים; הוצאה ברת-קיימא היא היעד החודשי הגבוה ביותר שבו ההון הנזיל לא נגמר עד סוף טווח התכנון." }));
+  return wrap;
+}
+
+function viewTable(c, R){
+  const wrap = h("section", null);
+  const monthly = ui.tmode !== "y";
+  const stat = h("span", { class: "note" });
+  const cols = [
+    ["שנה", (r) => String(r.year), 0],
+    ["גיל", (r) => r.ages.map((a) => Math.floor(a)).join(" / "), 0],
+    ["הפקדות לפנסיה", (r) => r.dep, 1], ["קצבאות", (r) => r.ann, 1], ["ביטוח לאומי", (r) => r.btl, 1], ["הכנסות אחרות", (r) => r.oth, 1],
+    ["מס", (r) => r.tax, 1], ["הכנסה נטו", (r) => r.net, 1], ["הוצאות", (r) => r.spend, 1], ["עודף / גירעון", (r) => r.net - r.spend, 2],
+    ["אירועים ומכירות", (r) => r.evIn + r.sale - r.evOut, 2],
+    ["הון נזיל", (r) => r.liq, 3], ["חיסכון פנסיוני", (r) => r.pen, 3], ["נדל״ן ונכסים", (r) => r.prop, 3], ["סך הון", (r) => r.total, 3]
+  ];
+  const val = (col, r) => { const v = col[1](r); if (col[2] === 1 || col[2] === 2) return monthly ? v / r.mc : v; return v; };
+  const tsv = () => [cols.map((x) => x[0]).join("\t")].concat(R.rows.map((r) => cols.map((col) => { const v = val(col, r); return typeof v === "number" ? Math.round(v) : v; }).join("\t"))).join("\n");
+  wrap.appendChild(h("div", { class: "shead" }, h("h2", { text: "תחזית שנה אחר שנה" }),
+    h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
+      h("div", { class: "seg", role: "group", "aria-label": "תצוגת תזרים" },
+        h("button", { type: "button", "aria-pressed": String(monthly), text: "ממוצע חודשי", onclick: () => { ui.tmode = "m"; saveUI(); render(); } }),
+        h("button", { type: "button", "aria-pressed": String(!monthly), text: "סכום שנתי", onclick: () => { ui.tmode = "y"; saveUI(); render(); } })),
+      h("button", { type: "button", text: "העתק לאקסל", onclick: () => copyText(tsv(), stat) }), stat)));
+  const depK = R.depIdx != null ? Math.floor((R.depIdx - R.start) / 12) : -1;
+  const drawK = Math.floor((R.drawIdx - R.start) / 12);
+  const body = h("tbody", null, R.rows.map((r) => h("tr", { class: r.k === depK ? "dep" : r.k === drawK && R.drawIdx > R.start ? "mark" : null }, cols.map((col) => {
+    const v = val(col, r);
+    if (typeof v !== "number") return td(v);
+    return td(Math.abs(v) < 0.5 ? "—" : (col[2] === 2 ? signed(v) : money(v)), "n num " + (col[2] === 2 && Math.abs(v) >= 0.5 ? (v < 0 ? "neg" : "pos") : ""));
+  }))));
+  wrap.appendChild(h("div", { class: "panel" }, h("div", { class: "tblwrap" }, h("table", null, h("thead", null, h("tr", null, cols.map((col, i) => th(col[0], i > 1)))), body))));
+  wrap.appendChild(h("p", { class: "note", text: "כל שורה היא 12 חודשים מהיום, במחירי היום. תזרים: " + (monthly ? "ממוצע חודשי באותה שנה" : "סכום שנתי") + "; הון: סוף השנה. שורה מודגשת: תחילת הפרישה" + (depK >= 0 ? "; אדומה: השנה שבה ההון הנזיל אוזל." : ".") + " גילים: " + R.mem.map(memName).join(" / ") + "." }));
+  return wrap;
+}
+
+/* ================= main render ================= */
+function render(){
+  observers.forEach((o) => o.disconnect()); observers = [];
+  const app = $("app");
+  const c = activeClient();
+  if (!c && ui.cid){ ui.cid = null; saveUI(); }
+  const kids = [renderHeader(c)];
+  if (!storageOK) kids.push(h("div", { class: "banner warn", role: "status" }, h("span", { text: "הדפדפן לא מאפשר שמירה בדף הזה, אז הנתונים יימחקו כשתסגרו אותו. השתמשו ב״גיבוי ושחזור״ כדי לשמור עותק." })));
+  (c ? renderClient(c) : renderHome()).forEach((k) => k && kids.push(k));
+  const fk = focusKey || (document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute("data-fk") : null);
+  const selStart = document.activeElement && document.activeElement.selectionStart;
+  focusKey = null;
+  app.replaceChildren.apply(app, kids);
+  if (fk){
+    const n = app.querySelector('[data-fk="' + fk + '"]');
+    if (n){ n.focus(); if (fk === "search" && n.setSelectionRange && selStart != null) n.setSelectionRange(selStart, selStart); else if (n.select) n.select(); }
+  }
+}
+
+window.__RP = { simulate, sustainable, sampleClients, bracketTax, legalAge, getState: () => state };
+load();
+render();
+})();
+</script>
+</body>
+</html>
